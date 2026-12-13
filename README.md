@@ -26,7 +26,74 @@ flowchart TD
     class linux,nixpi,hetzner,nixzero nixos
 ```
 
-Both Macs and the Pi 5 share [the Neovim configuration](modules/nvf). Home Manager configures the [Mac desktops](darwin/home) and [shells on the Pi 5 and Hetzner](home). The Zero keeps a minimal system and [sends builds to the Pi 5](docs/NIXZERO_SETUP.md).
+## Which hosts use each module?
+
+Follow the arrows from shared modules to hosts and their local settings. For example, a change to [NVF](modules/nvf) reaches both Macs through `darwin.workstation` and the Pi 5 through `nixos.editor`. Hetzner uses stock Neovim.
+
+```mermaid
+---
+config:
+  flowchart:
+    nodeSpacing: 25
+    rankSpacing: 42
+    padding: 10
+---
+flowchart LR
+    accTitle: Shared modules and host-specific configuration
+    accDescr: Both Macs share a workstation profile and use NVF with nixpi. The Pi 5 and Hetzner share the server profile. All Linux hosts import fleet-monitoring. The Zero uses a minimal profile.
+
+    mac["<b>Mac workstation</b><br/>Apps + defaults<br/>Home Manager"]
+    editor["<b>modules/nvf</b><br/>Neovim + plugins"]
+    server["<b>nixos.server</b><br/>Users + banner<br/>Home Manager"]
+    fleet["<b>fleet-monitoring</b><br/>Inventory options"]
+
+    mac --> sensory([<b>sensory</b>]) & personal([<b>personal</b>])
+    editor --> mac
+    editor ---> nixpi([<b>nixpi</b>])
+    server --> nixpi & hetzner([<b>hetzner</b>])
+    fleet --> server
+    fleet ---> nixzero([<b>nixzero</b>])
+
+    sensory --> work["<b>darwin.work</b><br/>Azure CLI + Kubernetes"]
+    personal --> base["<b>Personal settings</b><br/>User + Neru config"]
+    nixpi --> pi["<b>Pi 5 services</b><br/>Nextcloud + T3 Code"]
+    hetzner --> web["<b>Web apps</b><br/>DOKE + Expenses"]
+    nixzero --> zero["<b>Minimal system</b><br/>SD image + boot checks"]
+
+    linkStyle default stroke:#8194aa,stroke-width:1.5px
+    classDef host fill:#27354c,stroke:#64748b,color:#ffffff
+    classDef darwin fill:#dbeafe,stroke:#5281c1,color:#172f54
+    classDef nixos fill:#d1fae5,stroke:#38967a,color:#114638
+    classDef shared fill:#ede9fe,stroke:#9476cc,color:#422777
+    class sensory,personal,nixpi,hetzner,nixzero host
+    class mac,work,base darwin
+    class server,fleet,pi,web,zero nixos
+    class editor shared
+```
+
+<details>
+<summary>Explore the module imports by host</summary>
+
+[flake.nix](flake.nix) loads every module in [parts/](parts). The [Darwin](parts/darwin.nix) and [Linux](parts/linux.nix) modules select what each machine imports.
+
+| Hosts | Shared configuration |
+| --- | --- |
+| Both Macs | [System settings and apps](darwin/configuration/default.nix), [Home Manager](darwin/home/default.nix) for Zsh, Kitty, tmux, TuiOS, Karabiner and desktop dotfiles |
+| Both Macs + `nixpi` | [Editor module](parts/editor.nix) and [NVF plugins](modules/nvf/default.nix). The [Markdown extension](modules/nvf/modules/markdown-darwin.nix) is Mac-only. |
+| All three Linux hosts | [Fleet inventory options](modules/services/fleet-monitoring.nix) and [SSH public keys](modules/ssh-keys.nix) |
+| `nixpi` + `hetzner` | `nixos.server` supplies [users](modules/users.nix), [login banners](modules/system/login-banner.nix) and [Home Manager](home.nix). Each host also imports [Sentinel](modules/services/sentinel.nix) and [dynamic DNS](modules/services/websupport-ddns.nix). |
+
+| Host | Host-specific configuration |
+| --- | --- |
+| `sensory` | [Work tools](parts/work.nix) add Azure CLI, kubectl, kubelogin and Lens. [Work Neru bindings](darwin/configuration/neru/sensory/config.toml) |
+| `personal` | [Personal Neru bindings](darwin/configuration/neru/config.toml) and the standard Mac package set |
+| [nixpi](hosts/nixpi/default.nix) | [Pi base](modules/system/base.nix), [T3 Code](pkgs/t3code-server.nix), [Nextcloud](modules/services/nextcloud.nix), [uptime dashboard](modules/services/uptime-dashboard.nix), [Agent Office](modules/services/agent-office.nix), [HTML sharing](modules/services/html-sharing.nix), [Fitness AI](modules/services/fitness-ai.nix), [Wiki Around Me](modules/services/wiki-around-me.nix), [Travel Planner](modules/services/travel-planner.nix) and [Secret Share](modules/services/secret-share.nix) |
+| [hetzner](hosts/hetzner/default.nix) | [Server settings](hosts/hetzner/system.nix), [WoW Browser](modules/services/wow-browser.nix), [DOKE](modules/services/doke.nix) and [Expenses](modules/services/expenses.nix) |
+| [nixzero](hosts/nixzero/default.nix) | Minimal SD image, [boot diagnostics](modules/nixzero-boot-diagnostics.nix) and [boot updates](modules/nixzero-updates.nix). The Zero [sends builds to the Pi 5](docs/NIXZERO_SETUP.md). |
+
+**Imported but disabled** — [Hermes](modules/services/hermes.nix) on both servers, [system status](modules/services/system-status.nix) on the Pi 5, [OpenCode projects](modules/opencode-projects.nix) on Hetzner and [Homebrew](darwin/configuration/homebrew.nix) on both Macs.
+
+</details>
 
 ## Update my Mac with nh
 
