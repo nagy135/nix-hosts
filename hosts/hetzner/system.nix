@@ -1,5 +1,6 @@
 {
   lib,
+  neovimPackage,
   pkgs,
   ...
 }: let
@@ -34,11 +35,6 @@ in {
     })
   ];
 
-  programs.neovim = {
-    enable = true;
-    vimAlias = true;
-  };
-
   environment.systemPackages = with pkgs; [
     gcc
     lsd
@@ -52,7 +48,7 @@ in {
     docker-compose
     git
     docker-client
-    neovim
+    neovimPackage
     python3
   ];
 

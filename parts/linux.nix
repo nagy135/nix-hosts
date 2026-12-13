@@ -31,6 +31,7 @@ in {
   flake.modules = {
     nixos.server = {
       imports = [
+        nixos.editor
         home-manager.nixosModules.home-manager
         inputs.hermes-agent.nixosModules.default
         ../modules/users.nix
@@ -53,7 +54,6 @@ in {
     nixpi = mkServer "nixpi" "aarch64-linux" "pi.infiniter.tech" [
       nixos-hardware.nixosModules.raspberry-pi-5
       ../hosts/nixpi
-      nixos.editor
     ];
     hetzner = mkServer "hetzner" "x86_64-linux" "agent.infiniter.tech" [../hosts/hetzner];
   };

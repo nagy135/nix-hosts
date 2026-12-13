@@ -1,15 +1,9 @@
 {
-  lib,
   neovimPackage,
   pkgs,
   ...
 }: {
   nix.settings.experimental-features = ["nix-command" "flakes"];
-  nixpkgs.config.allowUnfreePredicate = package:
-    builtins.elem (lib.getName package) [
-      "nvim-dap-vscode-js"
-      "vscode-js-debug"
-    ];
 
   programs.zsh = {
     enable = true;

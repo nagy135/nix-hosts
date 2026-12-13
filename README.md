@@ -28,7 +28,7 @@ flowchart TD
 
 ## Which hosts use each module?
 
-Follow the arrows from shared modules to hosts and their local settings. For example, a change to [NVF](modules/nvf) reaches both Macs through `darwin.workstation` and the Pi 5 through `nixos.editor`. Hetzner uses stock Neovim.
+Follow the arrows from shared modules to hosts and their local settings. A change to [NVF](modules/nvf) reaches both Macs through `darwin.workstation` and both the Pi 5 and Hetzner through `nixos.server`, which imports `nixos.editor`.
 
 ```mermaid
 ---
@@ -40,7 +40,7 @@ config:
 ---
 flowchart LR
     accTitle: Shared modules and host-specific configuration
-    accDescr: Both Macs share a workstation profile and use NVF with nixpi. The Pi 5 and Hetzner share the server profile. All Linux hosts import fleet-monitoring. The Zero uses a minimal profile.
+    accDescr: Both Macs share a workstation profile. The Pi 5 and Hetzner share the server profile. Both profiles use NVF. All Linux hosts import fleet-monitoring. The Zero uses a minimal profile.
 
     mac["<b>Mac workstation</b><br/>Apps + defaults<br/>Home Manager"]
     editor["<b>modules/nvf</b><br/>Neovim + plugins"]
@@ -49,8 +49,8 @@ flowchart LR
 
     mac --> sensory([<b>sensory</b>]) & personal([<b>personal</b>])
     editor --> mac
-    editor ---> nixpi([<b>nixpi</b>])
-    server --> nixpi & hetzner([<b>hetzner</b>])
+    editor --> server
+    server --> nixpi([<b>nixpi</b>]) & hetzner([<b>hetzner</b>])
     fleet --> server
     fleet ---> nixzero([<b>nixzero</b>])
 
@@ -79,7 +79,7 @@ flowchart LR
 | Hosts | Shared configuration |
 | --- | --- |
 | Both Macs | [System settings and apps](darwin/configuration/default.nix), [Home Manager](darwin/home/default.nix) for Zsh, Kitty, tmux, TuiOS, Karabiner and desktop dotfiles |
-| Both Macs + `nixpi` | [Editor module](parts/editor.nix) and [NVF plugins](modules/nvf/default.nix). The [Markdown extension](modules/nvf/modules/markdown-darwin.nix) is Mac-only. |
+| Both Macs + `nixpi` + `hetzner` | [Editor module](parts/editor.nix) and [NVF plugins](modules/nvf/default.nix). The [Markdown extension](modules/nvf/modules/markdown-darwin.nix) is Mac-only. |
 | All three Linux hosts | [Fleet inventory options](modules/services/fleet-monitoring.nix) and [SSH public keys](modules/ssh-keys.nix) |
 | `nixpi` + `hetzner` | `nixos.server` supplies [users](modules/users.nix), [login banners](modules/system/login-banner.nix) and [Home Manager](home.nix). Each host also imports [Sentinel](modules/services/sentinel.nix) and [dynamic DNS](modules/services/websupport-ddns.nix). |
 
@@ -152,7 +152,7 @@ Check the running revision with `darwin-version --json` and compare it with `git
 | --- | --- |
 | [parts](parts) | Automatically imported flake-parts modules, host selection, shared editor, work tools and checks |
 | [darwin](darwin) | macOS settings, apps, dotfiles and Mac Home Manager modules |
-| [modules/nvf](modules/nvf) | Shared Neovim configuration for the Macs and Pi 5, with platform-specific settings |
+| [modules/nvf](modules/nvf) | Shared Neovim configuration for the Macs, Pi 5 and Hetzner, with platform-specific settings |
 | [hosts](hosts) and [modules](modules) | Linux hardware, networking and services |
 | [home.nix](home.nix) and [home](home) | Linux Home Manager settings for the Pi 5 and Hetzner |
 
