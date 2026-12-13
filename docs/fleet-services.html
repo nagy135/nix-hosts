@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet services</title>
+<style>
+  :root { color-scheme: light dark; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; color: var(--foreground, CanvasText); font: 14px/1.45 system-ui, sans-serif; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--ring, #306ac9); outline-offset: 3px; }
+  main { max-width: 930px; margin-inline: auto; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 18px; margin-bottom: 12px;
+  }
+  h1 { margin: 0; font: 750 clamp(22px, 4vw, 29px)/1.1 Optima, Avenir, system-ui, sans-serif; letter-spacing: -.025em; }
+  .searchbox {
+    display: flex; align-items: center; gap: 7px; color: inherit;
+    width: min(100%, 278px); padding: 3px 4px 3px 10px;
+    background: var(--card, Canvas); border: 1px solid var(--border, #80869680); border-radius: 7px;
+  }
+  .searchbox:focus-within { outline: 2px solid var(--ring, #306ac9); outline-offset: 1px; }
+  .searchbox svg { flex: 0 0 auto; }
+  .searchbox input {
+    width: 100%; min-width: 0; min-height: 32px; border: 0; outline: 0; padding: 0 3px;
+    background: transparent; color: inherit; font-size: 13px;
+  }
+  .searchbox input::-webkit-search-cancel-button { display: none; }
+  .searchbox input::placeholder { color: var(--muted-foreground, color-mix(in srgb, CanvasText 72%, Canvas)); }
+  .clear-query {
+    border: 0; background: var(--secondary, ButtonFace); color: inherit; border-radius: 4px;
+    width: 28px; height: 28px; padding: 0; flex: 0 0 auto;
+  }
+  .clear-query[hidden] { display: none; }
+  .device-filter {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+    margin: 0 0 8px; padding: 0; border: 0; min-width: 0;
+  }
+  .device-filter button {
+    display: inline-flex; align-items: center; gap: 5px; background: var(--card, Canvas); color: inherit;
+    min-height: 31px; border: 1px solid var(--border, #80869680); border-radius: 6px;
+    padding: 4px 8px; white-space: nowrap; font-size: 11.5px; font-weight: 630;
+  }
+  .device-filter button:hover { border-color: var(--ring, #306ac9); }
+  .device-filter button[aria-pressed="true"] {
+    background: var(--secondary, color-mix(in srgb, CanvasText 14%, Canvas));
+    border-color: var(--ring, #306ac9); box-shadow: inset 0 0 0 1px var(--ring, #306ac9);
+  }
+  .device-filter .device-dot {
+    width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%;
+    background: var(--pin, #51647b); border: 1px solid var(--border, #80869680);
+  }
+  .device-filter .unverified .device-dot { background: transparent; border: 2px dashed currentColor; }
+  .device-filter .offline-tag { font-size: 10px; font-weight: 500; }
+  .map-status { margin: 0 0 7px; font-size: 11px; }
+  .service-map {
+    --ink: #172f42; --line: #c5d3dd; --paper: #eff3f7; --muted: #435969; --match: #f7e6ac;
+    color-scheme: light; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 11px;
+    padding: 12px;
+  }
+  .map-group { break-inside: avoid; margin: 0 0 13px; padding: 0; }
+  .map-group:last-child { margin-bottom: 0; }
+  .map-group h2 {
+    margin: 0 0 3px; padding: 0 3px 5px; font: 760 16px/1.1 Optima, Avenir, system-ui, sans-serif;
+    border-bottom: 1px solid #9aafbe;
+  }
+  .map-group > ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; }
+  .route {
+    display: grid; grid-template-columns: minmax(0, max-content) minmax(9px, 1fr) minmax(129px, 39%);
+    gap: 5px; align-items: center; min-height: 28px; padding: 2px 3px;
+  }
+  .route-name { font-weight: 650; font-size: 12px; line-height: 1.24; overflow-wrap: anywhere; }
+  .route-stem { margin-right: -5px; border-top: 1px solid #aebfcd; }
+  .route.found .route-name { background: var(--match); border-radius: 3px; box-shadow: 0 0 0 3px var(--match); }
+  .route.found .route-stem { border-color: #9c7a2c; }
+  .route-targets {
+    --lead: 15px; --port-height: 24px;
+    position: relative; display: grid; justify-items: start; gap: 2px;
+    margin: 0; padding: 0 0 0 var(--lead); list-style: none;
+  }
+  .route-targets::before {
+    content: ''; position: absolute; top: 50%; left: 0; width: 6px; border-top: 1px solid #7790a3;
+  }
+  .route-targets::after {
+    content: ''; position: absolute; top: calc(var(--port-height) / 2);
+    bottom: calc(var(--port-height) / 2 - 1px); left: 5px; border-left: 1px solid #7790a3;
+  }
+  .route-target { position: relative; max-width: 100%; }
+  .route-target::before {
+    content: ''; position: absolute; top: 50%; right: 100%; width: 10px; border-top: 1px solid var(--port);
+  }
+  .route-target.unverified::before { border-top-style: dashed; }
+  .port {
+    display: flex; align-items: center; gap: 4px; white-space: nowrap; position: relative;
+    border: 1px solid var(--port); color: var(--port); background: var(--port-bg);
+    border-radius: 4px; height: var(--port-height); padding: 0 6px; font-size: 10.5px; font-weight: 730;
+  }
+  .port:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .port:focus-visible { outline-color: #1452aa; outline-offset: 2px; }
+  .port::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .route-target.unverified .port { border-style: dashed; }
+  .route-target.unverified .port::before { background: transparent; border: 1px solid currentColor; }
+  .route.found .port { box-shadow: inset 0 0 0 1px var(--port); }
+  [data-device="macbook"] { --pin: #657fc4; --port: #344d8b; --port-bg: #edf0fc; }
+  [data-device="nixpi"] { --pin: #4aa190; --port: #156352; --port-bg: #e7f5ef; }
+  [data-device="nixzero"] { --pin: #78838b; --port: #4e5e6a; --port-bg: #eef0f2; }
+  [data-device="hetzner"] { --pin: #c48455; --port: #874615; --port-bg: #fbf0e2; }
+  [data-device="homeassistant"] { --pin: #aa7ab7; --port: #684279; --port-bg: #f4edfa; }
+  .empty { margin: 0; min-height: 125px; display: grid; align-content: center; justify-items: center; gap: 7px; text-align: center; color: var(--muted); }
+  .empty button { padding: 4px 9px; border: 1px solid #8da3b4; border-radius: 5px; background: #fff; color: var(--ink); }
+  .snapshot { margin: 8px 0 0; font-size: 11px; color: var(--muted-foreground, color-mix(in srgb, CanvasText 78%, Canvas)); }
+  @media (min-width: 620px) {
+    .service-map.has-groups { columns: 2; column-gap: 18px; column-rule: 1px solid var(--line); }
+  }
+  @media (max-width: 510px) {
+    .toolbar { align-items: start; flex-direction: column; }
+    .searchbox { width: 100%; }
+    .searchbox input { font-size: 16px; }
+    .service-map { padding: 9px; }
+  }
+  @media (max-width: 360px) {
+    .port { padding-inline: 5px; }
+    .device-filter button { padding-inline: 6px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="toolbar">
+    <h1>Fleet services</h1>
+    <div class="searchbox" role="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.4"/><path d="m15.1 15.1 4.4 4.4" stroke-linecap="round"/>
+      </svg>
+      <input id="query" type="search" aria-label="Search services or devices" placeholder="Search services or devices" autocomplete="off" spellcheck="false">
+      <button type="button" class="clear-query" aria-label="Clear search" hidden><span aria-hidden="true">×</span></button>
+    </div>
+  </div>
+  <fieldset class="device-filter" aria-label="Filter by device"></fieldset>
+  <p class="map-status" role="status" aria-live="polite"></p>
+  <div class="service-map" role="region" aria-label="Service deployments"></div>
+  <p class="snapshot">Snapshot from 5 December 2026. Dashed connections show services configured on nixzero, which was offline during the check.</p>
+</main>
+<script>
+(() => {
+  const devices = [
+    { id: 'macbook', name: 'MacBook', aliases: 'mac macos desk' },
+    { id: 'nixpi', name: 'nixpi', aliases: 'home nixos raspberry pi' },
+    { id: 'nixzero', name: 'nixzero', aliases: 'home nixos raspberry pi zero', unverified: true },
+    { id: 'hetzner', name: 'Hetzner', aliases: 'cloud vps nixos' },
+    { id: 'homeassistant', name: 'Home Assistant', aliases: 'homeassistant haos raspberry pi home' },
+  ];
+  const byId = new Map(devices.map(device => [device.id, device]));
+  const inventory = [
+    ['Apps & sites', [
+      ['Addy Art', ['hetzner'], 'addyart payload'],
+      ['Bread Comparison', ['nixpi'], 'bread'],
+      ['Browser Car', ['hetzner'], 'browser-car car-socket'],
+      ['Conversation', ['nixpi'], 'conversation-app'],
+      ['Doke', ['hetzner'], 'doke-api'],
+      ['Expenses', ['hetzner']],
+      ['Fish', ['nixpi']],
+      ['Fitness AI', ['nixpi'], 'convex experiment dashboard auth'],
+      ['Fitness Tracker', ['nixpi'], 'fit fit-api'],
+      ['Game of Life', ['hetzner'], 'gol db-gol convex'],
+      ['Guitar', ['nixpi']],
+      ['Image Editor', ['hetzner'], 'ai image edit convex dashboard'],
+      ['On My Way', ['nixpi'], 'omw onmyway'],
+      ['Portfolio', ['hetzner']],
+      ['Portfolio Chat', ['hetzner']],
+      ['Recipes', ['nixpi']],
+      ['Shift Distributor', ['hetzner'], 'shift'],
+      ['Speech Demo', ['nixpi'], 'agentic speech'],
+      ['Spore', ['nixpi']],
+      ['Timer', ['nixpi']],
+      ['Travel Planner', ['nixpi'], 'travel'],
+      ['Wiki Around Me', ['nixpi'], 'wiki'],
+      ['WoW Browser', ['hetzner'], 'wow-api world of warcraft'],
+    ]],
+    ['Files & databases', [
+      ['DocSheet', ['nixpi']],
+      ['File Relay', ['nixpi']],
+      ['HTML Sharing', ['nixpi']],
+      ['MongoDB', ['macbook', 'hetzner'], 'mongo payload'],
+      ['Nextcloud', ['nixpi'], 'drive files'],
+      ['PostgreSQL', ['nixpi'], 'postgres'],
+      ['Redis for Nextcloud', ['nixpi']],
+      ['Share', ['hetzner'], 'static file sharing'],
+      ['Website Backup Worker', ['macbook'], 'backuper'],
+    ]],
+    ['Tools', [
+      ['Agent Office', ['nixpi']],
+      ['Audio Notifications', ['nixpi'], 'kokoro'],
+      ['Docker Engine', ['macbook', 'nixpi', 'hetzner'], 'docker orbstack containers'],
+      ['Nix Build Worker', ['nixpi'], 'nix-daemon remote builder'],
+      ['Progress Notifier', ['macbook']],
+      ['T3 Code', ['macbook', 'nixpi'], 't3code backend'],
+    ]],
+    ['Monitoring', [
+      ['Sentinel', ['nixpi', 'hetzner'], 'system status health'],
+      ['System Status', ['nixpi'], 'grafana prometheus node exporter pi-status'],
+      ['Uptime Dashboard', ['nixpi'], 'uptime-dashboard'],
+    ]],
+    ['Networking', [
+      ['Avahi', ['nixzero'], 'mdns discovery'],
+      ['Nginx', ['nixpi', 'hetzner'], 'reverse proxy web server'],
+      ['SSH Access', ['nixpi', 'nixzero', 'hetzner', 'homeassistant'], 'openssh sshd'],
+      ['Tailscale', ['macbook', 'nixpi', 'nixzero', 'hetzner', 'homeassistant'], 'tailscaled tunnel vpn'],
+      ['TURN Relay', ['hetzner'], 'coturn wow voice'],
+      ['Websupport DDNS', ['nixpi', 'hetzner'], 'dynamic dns'],
+    ]],
+    ['Home automation', [
+      ['Home Assistant Core', ['homeassistant'], 'ha'],
+      ['Matter Server', ['homeassistant']],
+    ]],
+  ];
+
+  const state = { device: null, terms: [] };
+  const search = document.querySelector('#query');
+  const clear = document.querySelector('.clear-query');
+  const filters = document.querySelector('.device-filter');
+  const status = document.querySelector('.map-status');
+  const map = document.querySelector('.service-map');
+  const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const escape = text => String(text).replace(/[&<>"']/g, char => escapes[char]);
+  const allDevices = '<button type="button" data-filter="">All devices</button>';
+
+  filters.innerHTML = allDevices + devices.map(device =>
+    `<button type="button" class="${device.unverified ? 'unverified' : ''}" data-filter="${device.id}" data-device="${device.id}">
+      <span class="device-dot" aria-hidden="true"></span>${device.name}${device.unverified ? ' <span class="offline-tag">offline</span>' : ''}
+    </button>`
+  ).join('');
+
+  function findMatches() {
+    return inventory.map(([title, services]) => {
+      const matches = services.map(([name, deviceIds, aliases = '']) => {
+        const endpoints = deviceIds.filter(id => {
+          if (state.device && id !== state.device) return false;
+          const device = byId.get(id);
+          const text = `${name} ${aliases} ${title} ${device.name} ${device.aliases}`.toLowerCase();
+          return state.terms.every(term => text.includes(term));
+        });
+        return { name, endpoints };
+      }).filter(service => service.endpoints.length);
+      return { title, matches };
+    }).filter(group => group.matches.length);
+  }
+
+  function endpoint(id, name) {
+    const device = byId.get(id);
+    const evidence = device.unverified ? ', configured, offline' : '';
+    return `<li class="route-target${device.unverified ? ' unverified' : ''}" data-device="${id}">
+      <button type="button" class="port" data-filter="${id}" aria-pressed="${state.device === id}"
+        aria-label="${escape(name + ' on ' + device.name + evidence)}">${device.name}</button>
+    </li>`;
+  }
+
+  function draw() {
+    const groups = findMatches();
+    const filtered = Boolean(state.device || state.terms.length);
+    let services = 0;
+    const locations = new Set();
+    for (const { matches } of groups) {
+      services += matches.length;
+      for (const { endpoints } of matches) endpoints.forEach(id => locations.add(id));
+    }
+
+    clear.hidden = !search.value;
+    for (const button of filters.querySelectorAll('button[data-filter]')) {
+      button.setAttribute('aria-pressed', (button.dataset.filter || null) === state.device);
+    }
+    const summary = services
+      ? `${services} ${services === 1 ? 'service' : 'services'} across ${locations.size} ${locations.size === 1 ? 'device' : 'devices'}`
+      : 'No services match.';
+    if (status.textContent !== summary) status.textContent = summary;
+    map.classList.toggle('has-groups', groups.length > 1);
+
+    if (!groups.length) {
+      map.innerHTML = '<div class="empty"><span>Try a different service or device.</span><button type="button" data-reset>Reset filters</button></div>';
+      return;
+    }
+    map.innerHTML = groups.map(({ title, matches }) => `<section class="map-group">
+      <h2>${escape(title)}</h2>
+      <ul>${matches.map(({ name, endpoints }) => `<li class="route${filtered ? ' found' : ''}">
+        <span class="route-name">${escape(name)}</span>
+        <span class="route-stem" aria-hidden="true"></span>
+        <ul class="route-targets" aria-label="Devices running ${escape(name)}">
+          ${endpoints.map(id => endpoint(id, name)).join('')}
+        </ul>
+      </li>`).join('')}</ul>
+    </section>`).join('');
+  }
+
+  function readQuery() {
+    state.terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    draw();
+  }
+
+  function clearSearch() {
+    search.value = '';
+    readQuery();
+    search.focus();
+  }
+
+  function selectDevice(id) {
+    state.device = state.device === id ? null : id;
+    draw();
+  }
+
+  search.addEventListener('input', readQuery);
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && search.value) {
+      event.preventDefault();
+      clearSearch();
+    }
+  });
+  clear.addEventListener('click', clearSearch);
+
+  filters.addEventListener('click', event => {
+    const filter = event.target.closest('button[data-filter]');
+    if (filter) selectDevice(filter.dataset.filter || null);
+  });
+  map.addEventListener('click', event => {
+    const filter = event.target.closest('button[data-filter]');
+    if (filter) {
+      selectDevice(filter.dataset.filter);
+      filters.querySelector('button[aria-pressed="true"]').focus();
+    } else if (event.target.closest('button[data-reset]')) {
+      state.device = null;
+      clearSearch();
+    }
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

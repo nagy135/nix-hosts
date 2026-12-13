@@ -1,0 +1,12 @@
+/secrets/mail-passwords.yaml
+/result*
+/artifacts/
+/wifi_credentials
+/.mypy_cache/
+__pycache__/
+*.pyc
+.DS_Store
+
+/secrets/
+/keys
+/nixos.qcow2
