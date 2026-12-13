@@ -3,18 +3,25 @@
 One flake configures two Macs and three NixOS machines. Each rebuild targets one host. All five share [flake.lock](flake.lock), so an input update can affect several machines on their next rebuild.
 
 ```mermaid
+---
+config:
+  flowchart:
+    nodeSpacing: 25
+    rankSpacing: 42
+    padding: 10
+---
 flowchart TD
     accTitle: The five nix-hosts configurations
-    accDescr: The nix-darwin branch configures the work and personal Macs. The NixOS branch configures the Pi 5, Hetzner server and Pi Zero 2 W.
+    accDescr: The two Macs use nix-darwin. The Pi 5, Hetzner server and Pi Zero 2 W use NixOS. All except the Pi Zero share the NVF Neovim configuration.
 
     fleet(["<b>nix-hosts</b><br/>flake.nix + parts/"])
     fleet --> mac["<b>nix-darwin</b><br/>Apple Silicon"]
     fleet --> linux["<b>NixOS</b><br/>ARM64 + x86-64"]
 
-    mac --> sensory["<b>sensory</b><br/>Work Mac<br/>Azure + K8s"]
-    mac --> personal["<b>personal</b><br/>Personal Mac<br/>Desktop apps"]
-    linux --> nixpi["<b>nixpi</b><br/>Pi 5<br/>Nextcloud"]
-    linux --> hetzner["<b>hetzner</b><br/>Cloud server<br/>Web apps"]
+    mac --> sensory["<b>sensory</b><br/>Work Mac<br/>Azure + K8s · NVF"]
+    mac --> personal["<b>personal</b><br/>Personal Mac<br/>Desktop apps · NVF"]
+    linux --> nixpi["<b>nixpi</b><br/>Pi 5<br/>Nextcloud · NVF"]
+    linux --> hetzner["<b>hetzner</b><br/>Cloud server<br/>Web apps · NVF"]
     linux --> nixzero["<b>nixzero</b><br/>Pi Zero 2 W<br/>SD image"]
 
     linkStyle default stroke:#8194aa,stroke-width:1.5px
@@ -28,7 +35,7 @@ flowchart TD
 
 ## Which hosts use each module?
 
-Follow the arrows from shared modules to hosts and their local settings. A change to [NVF](modules/nvf) reaches both Macs through `darwin.workstation` and both the Pi 5 and Hetzner through `nixos.server`, which imports `nixos.editor`.
+Follow the arrows from shared modules to hosts and their local settings. Both Macs get [NVF](modules/nvf) through `darwin.workstation`. The Pi 5 and Hetzner get it through `nixos.server`, which imports `nixos.editor`.
 
 ```mermaid
 ---
@@ -40,16 +47,16 @@ config:
 ---
 flowchart LR
     accTitle: Shared modules and host-specific configuration
-    accDescr: Both Macs share a workstation profile. The Pi 5 and Hetzner share the server profile. Both profiles use NVF. All Linux hosts import fleet-monitoring. The Zero uses a minimal profile.
+    accDescr: NVF reaches both Macs through darwin.workstation and both nixpi and hetzner through nixos.editor in nixos.server. All Linux hosts import fleet-monitoring. The Zero uses a minimal profile without NVF.
 
-    mac["<b>Mac workstation</b><br/>Apps + defaults<br/>Home Manager"]
+    mac["<b>darwin.workstation</b><br/>Apps + defaults<br/>Home Manager"]
     editor["<b>modules/nvf</b><br/>Neovim + plugins"]
     server["<b>nixos.server</b><br/>Users + banner<br/>Home Manager"]
     fleet["<b>fleet-monitoring</b><br/>Inventory options"]
 
     mac --> sensory([<b>sensory</b>]) & personal([<b>personal</b>])
     editor --> mac
-    editor --> server
+    editor -->|nixos.editor| server
     server --> nixpi([<b>nixpi</b>]) & hetzner([<b>hetzner</b>])
     fleet --> server
     fleet ---> nixzero([<b>nixzero</b>])
