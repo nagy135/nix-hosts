@@ -1,6 +1,32 @@
 # nix-hosts
 
-One private flake configures two Macs and three NixOS machines. Each command targets one host. The five hosts share a lock file, so an input update can affect more than one machine on its next rebuild.
+One flake configures two Macs and three NixOS machines. Each rebuild targets one host. All five share [flake.lock](flake.lock), so an input update can affect several machines on their next rebuild.
+
+```mermaid
+flowchart TD
+    accTitle: The five nix-hosts configurations
+    accDescr: The nix-darwin branch configures the work and personal Macs. The NixOS branch configures the Pi 5, Hetzner server and Pi Zero 2 W.
+
+    fleet(["<b>nix-hosts</b><br/>flake.nix + parts/"])
+    fleet --> mac["<b>nix-darwin</b><br/>Apple Silicon"]
+    fleet --> linux["<b>NixOS</b><br/>ARM64 + x86-64"]
+
+    mac --> sensory["<b>sensory</b><br/>Work Mac<br/>Azure + K8s"]
+    mac --> personal["<b>personal</b><br/>Personal Mac<br/>Desktop apps"]
+    linux --> nixpi["<b>nixpi</b><br/>Pi 5<br/>Nextcloud"]
+    linux --> hetzner["<b>hetzner</b><br/>Cloud server<br/>Web apps"]
+    linux --> nixzero["<b>nixzero</b><br/>Pi Zero 2 W<br/>SD image"]
+
+    linkStyle default stroke:#8194aa,stroke-width:1.5px
+    classDef root fill:#27354c,stroke:#64748b,color:#ffffff
+    classDef darwin fill:#dbeafe,stroke:#5281c1,color:#172f54
+    classDef nixos fill:#d1fae5,stroke:#38967a,color:#114638
+    class fleet root
+    class mac,sensory,personal darwin
+    class linux,nixpi,hetzner,nixzero nixos
+```
+
+Both Macs and the Pi 5 share [the Neovim configuration](modules/nvf). Home Manager configures the [Mac desktops](darwin/home) and [shells on the Pi 5 and Hetzner](home). The Zero keeps a minimal system and [sends builds to the Pi 5](docs/NIXZERO_SETUP.md).
 
 ## Update my Mac with nh
 
@@ -42,10 +68,10 @@ The one-input shortcut with `-U` also edits the lock file. Review and commit tha
 
 ### First checkout and recovery
 
-Clone once with a GitHub identity that has access to the private repository.
+Clone the public repository once.
 
 ```sh
-git clone --branch master git@github.com:nagy135/nix-hosts.git ~/Code/nix-hosts
+git clone --branch master https://github.com/nagy135/nix-hosts.git ~/Code/nix-hosts
 cd ~/Code/nix-hosts
 ```
 
