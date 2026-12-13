@@ -49,7 +49,7 @@ git clone --branch master git@github.com:nagy135/nix-hosts.git ~/Code/nix-hosts
 cd ~/Code/nix-hosts
 ```
 
-Use the explicit path above. Some existing shell and session shortcuts still point at the old checkout. Stage any new files with `git add` before building so Nix sees them.
+After applying Home Manager, open a new shell and use `cd-nix` to enter this checkout. On nixpi and Hetzner, the shortcut opens the user clone at `~/Code/nix-hosts`. Deploy from the separate root checkout at `/etc/nix-hosts`. Stage any new files with `git add` before building so Nix sees them.
 
 Check the running revision with `darwin-version --json` and compare it with `git rev-parse HEAD`. If you need the previous system, run `sudo darwin-rebuild --list-generations` and `sudo darwin-rebuild --switch-generation NUMBER`. A standalone Home Manager generation has its own history under `home-manager generations`.
 

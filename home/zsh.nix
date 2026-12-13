@@ -132,7 +132,7 @@ in {
       vim = "nvim";
       nvim-tmux = "nvim ~/.tmux.conf";
 
-      cd-nix = "cd ~/Code/nix-darwin";
+      cd-nix = "cd ~/Code/nix-hosts";
     };
 
     plugins = [

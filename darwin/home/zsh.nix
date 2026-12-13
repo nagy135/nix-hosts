@@ -180,7 +180,7 @@ in {
       ":q" = "exit";
 
       vim = "nvim";
-      cd-nix = "cd ~/Code/nix-darwin";
+      cd-nix = "cd ~/Code/nix-hosts";
     };
 
     plugins = [
