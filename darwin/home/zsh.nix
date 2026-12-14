@@ -104,12 +104,12 @@
     }
 
     run-k9s() {
-    	if [[ -z "$1" || -z "$2" ]]; then
-    		echo "usage: run-k9s <context> <namespace>" >&2
-    		return 1
-    	fi
+      if [[ -z "$1" || -z "$2" ]]; then
+        echo "usage: run-k9s <context> <namespace>" >&2
+        return 1
+      fi
 
-    	kubectl config use-context "$1" --namespace="$2" && k9s
+      GODEBUG=netdns=go k9s --context "$1" -n "$2"
     }
 
     prod-hdplus-k9s() {
