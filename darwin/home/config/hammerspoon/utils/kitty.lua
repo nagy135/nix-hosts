@@ -35,7 +35,7 @@ end
 function M.openPiPrompt(piPrompt)
 	M.open({
 		"--start-as=maximized",
-		"--directory=" .. os.getenv("HOME") .. "/Code/nix-darwin",
+		"--directory=" .. os.getenv("HOME") .. "/Code/nix-hosts",
 		"zsh",
 		"-ic",
 		"echo 'Correcting German sentence…'; echo; p --model openai-codex/gpt-6.1-sol \"$1\" | tee >(sed -n '1p' | pbcopy); echo; exec zsh -i",

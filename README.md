@@ -1,5 +1,7 @@
 # nix-hosts
 
+Use `nagy135/nix-hosts` on `master` for all fleet changes and deployments. It replaces the deprecated `nagy135/nix-darwin` and `nagy135/nix-server` repositories. Read the [deployment instructions](AGENTS.md) before making changes.
+
 One flake configures two Macs and three NixOS machines. Each rebuild targets one host. All five share [flake.lock](flake.lock), so an input update can affect several machines on their next rebuild.
 
 ```mermaid

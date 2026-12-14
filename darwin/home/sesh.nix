@@ -30,8 +30,8 @@
           windows = ["neovim" "lazygit"];
         }
         {
-          name = "nix-darwin";
-          path = "~/Code/nix-darwin";
+          name = "nix-hosts";
+          path = "~/Code/nix-hosts";
           startup_command = "ls";
         }
       ];

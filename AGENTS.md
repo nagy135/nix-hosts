@@ -1,6 +1,6 @@
 # Deploying nix-hosts
 
-Use `nagy135/nix-hosts`, branch `master`, for all five targets. This supersedes older fleet notes referring to separate configuration repositories. Use the [README](README.md) for the short nh workflow. Home Assistant OS is outside this flake.
+Use `nagy135/nix-hosts`, branch `master`, for all five targets. The repositories `nagy135/nix-darwin` and `nagy135/nix-server` are deprecated. Make all configuration changes and deployments here. The `nix-darwin` flake input still provides the macOS framework. Use the [README](README.md) for the short nh workflow. Home Assistant OS is outside this flake.
 
 ## Before deployment
 
