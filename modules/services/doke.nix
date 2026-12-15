@@ -15,14 +15,19 @@ in {
     description = "DOKE shared graffiti street";
     wantedBy = ["multi-user.target"];
     after = ["network.target"];
+    # The release script controls the artwork handoff and restarts the API.
+    restartIfChanged = false;
     unitConfig.ConditionPathExists = "${release}/doke-api";
     environment = {
+      DOKE_DATABASE = "/var/lib/doke-api/street.sqlite";
       DOKE_LISTEN = "127.0.0.1:${port}";
       DOKE_ORIGINS = "https://${frontend}";
     };
     serviceConfig = {
       ExecStart = "${release}/doke-api";
       DynamicUser = true;
+      StateDirectory = "doke-api";
+      StateDirectoryMode = "0700";
       Restart = "on-failure";
       RestartSec = 2;
       NoNewPrivileges = true;
