@@ -19,6 +19,7 @@ vim.diagnostic.config({
   },
 })
 
+local code_action_key = vim.fn.has("nvim-0.13") == 1 and "<leader>cA" or "<leader>ca"
 local lsp_keymaps = {
   { "gd", "n" },
   { "gr", "n" },
@@ -28,7 +29,7 @@ local lsp_keymaps = {
   { "<leader>ws", "n" },
   { "<leader>rn", "n" },
   { "<leader>cr", "n" },
-  { "<leader>ca", "n" },
+  { code_action_key, "n" },
   { "<leader>ca", "x" },
   { "gD", "n" },
   { "<leader>th", "n" },
@@ -89,7 +90,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("<leader>ws", require("telescope.builtin").lsp_dynamic_workspace_symbols, "[W]orkspace [S]ymbols")
     map("<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame")
     map("<leader>cr", vim.lsp.buf.rename, "[C]ode [R]ename")
-    map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction", { "n", "x" })
+    map(code_action_key, vim.lsp.buf.code_action, "[C]ode [A]ction")
+    map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction", "x")
     map("gD", function() Snacks.picker.lsp_declarations() end, "[G]oto [D]eclaration")
 
     local client = vim.lsp.get_client_by_id(event.data.client_id)

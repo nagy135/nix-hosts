@@ -1,3 +1,16 @@
+if vim.fn.has("nvim-0.13") == 1 then
+  vim.keymap.set("n", "<leader>ca", "1Q", { desc = "Add cursor here" })
+  vim.keymap.set("n", "<leader>cd", "2Q", { desc = "Delete cursor here" })
+  vim.keymap.set("n", "<leader>cD", function()
+    local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.api.nvim_buf_is_loaded(buf) then
+        vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
+      end
+    end
+  end, { desc = "Delete all cursors in all buffers" })
+end
+
 local function get_dotfiles_root()
   local config_path = vim.uv.fs_realpath(vim.fn.stdpath("config")) or vim.fn.stdpath("config")
   return vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(config_path)))
