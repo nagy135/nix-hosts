@@ -34,5 +34,6 @@ local function bangSearch()
 end
 
 return {
-	{ mods = { "alt", "shift" }, key = "s", description = "Open bang search prompt", fn = bangSearch },
+	-- Bang Search is unused for now. Keep the shortcut here for later.
+	-- { mods = { "alt", "shift" }, key = "s", description = "Open bang search prompt", fn = bangSearch },
 }
