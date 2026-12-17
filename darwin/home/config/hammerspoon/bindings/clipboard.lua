@@ -3,40 +3,36 @@ local chooser = require("utils.chooser")
 local kitty = require("utils.kitty")
 local prompt = require("utils.prompt")
 
-local function readSecretsFile()
-	local path = os.getenv("HOME") .. "/.secrets.json"
-	local file, err = io.open(path, "r")
-	if not file then
-		return nil, "Could not open " .. path .. ": " .. tostring(err)
+local helper = os.getenv("HOME") .. "/.local/libexec/credential-picker"
+local task, entries, pendingWindow
+local busy = false
+
+local function resetSession()
+	local old = task
+	task, entries, pendingWindow, busy = nil, nil, nil, false
+	if old and old:isRunning() then
+		old:terminate()
 	end
-
-	local contents = file:read("*a")
-	file:close()
-
-	local decoded, decodeErr = hs.json.decode(contents)
-	if type(decoded) ~= "table" then
-		return nil, decodeErr or "Secrets file must contain a JSON object"
-	end
-
-	return decoded
 end
+
+local watcher = hs.caffeinate.watcher
+local lockWatcher = watcher.new(function(event)
+	if event == watcher.screensDidLock or event == watcher.systemWillSleep
+		or event == watcher.sessionDidResignActive then
+		resetSession()
+	end
+end)
 
 local function buildSecretChoices(entries)
 	local choices = {}
 
 	for key, value in pairs(entries) do
-		local valueType = type(value)
-		if valueType == "string" or valueType == "table" then
-			table.insert(choices, chooser.createStyledChoice(
-				key,
-				valueType == "table" and "Open nested credentials" or "Copy credential to clipboard",
-				{
-				valueType = valueType,
-				value = value,
-				key = key,
-			}
-			))
-		end
+		local isFolder = type(value) == "table"
+		table.insert(choices, chooser.createStyledChoice(
+			key,
+			isFolder and "Open nested credentials" or "Copy credential to clipboard",
+			{ isFolder = isFolder, value = value, key = key }
+		))
 	end
 
 	table.sort(choices, function(left, right)
@@ -46,8 +42,8 @@ local function buildSecretChoices(entries)
 	return choices
 end
 
-local function showSecretChooser(entries, title, focusedWindow)
-	local choices = buildSecretChoices(entries)
+local function showSecretChooser(items, title, focusedWindow, session)
+	local choices = buildSecretChoices(items)
 	if #choices == 0 then
 		hs.alert.show("No credentials found")
 		prompt.focusWindow(focusedWindow)
@@ -61,37 +57,80 @@ local function showSecretChooser(entries, title, focusedWindow)
 		rows = math.min(#choices, 10),
 		width = 30,
 		onChoose = function(choice, picker)
-			if not choice then
+			if not choice or session ~= task or busy then
 				prompt.focusWindow(focusedWindow)
 				return
 			end
 
-			if choice.valueType == "table" then
+			if choice.isFolder then
 				picker:hide()
 				hs.timer.doAfter(0.1, function()
-					showSecretChooser(choice.value, title .. " / " .. choice.key, focusedWindow)
+					showSecretChooser(choice.value, title .. " / " .. choice.key, focusedWindow, session)
 				end)
 				return
 			end
 
-			hs.pasteboard.setContents(choice.value)
-			hs.alert.show("Copied " .. choice.key)
-			prompt.focusWindow(focusedWindow)
+			busy, pendingWindow = true, focusedWindow
+			session:setInput(tostring(choice.value) .. "\n")
 		end,
 	})
 end
 
-local function copySecretToClipboard()
-	prompt.withFocusedWindow(function(focusedWindow)
-		local secrets, err = readSecretsFile()
-		if not secrets then
-			hs.alert.show(err)
-			prompt.focusWindow(focusedWindow)
-			return
+-- Only public paths cross the pipe into Lua. The helper accepts a row number.
+local function indexPaths(paths)
+	local root = {}
+	for id, path in ipairs(paths) do
+		local folder = root
+		for i = 1, #path - 1 do
+			local key = path[i]
+			folder[key] = folder[key] or {}
+			folder = folder[key]
 		end
+		folder[path[#path]] = id
+	end
+	return root
+end
 
-		showSecretChooser(secrets, "search credentials", focusedWindow)
-	end)
+local function copySecretToClipboard()
+	-- Keep the watcher alive for as long as this binding exists.
+	lockWatcher:start()
+	if busy then return end
+	local window = hs.window.frontmostWindow()
+	if entries then
+		showSecretChooser(entries, "search credentials", window, task)
+		return
+	end
+
+	local session
+	local buffer = ""
+	local function finished()
+		if task ~= session then return end
+		resetSession()
+		hs.alert.show("Credential helper unavailable. Check installation and vault.")
+	end
+	local function receive(_, stdout)
+		if task ~= session then return false end
+		buffer = buffer .. (stdout or "")
+		if not buffer:find("\n") then return true end
+		local line = buffer:match("^[^\n]*")
+		buffer = buffer:sub(#line + 2)
+		busy = false
+		if not entries then
+			entries = indexPaths(hs.json.decode(line))
+			showSecretChooser(entries, "search credentials", window, session)
+		else
+			prompt.focusWindow(pendingWindow)
+			pendingWindow = nil
+			hs.alert.show(line == "copied" and "Copied credential" or "Credential not copied")
+		end
+		return true
+	end
+
+	session = hs.task.new(helper, finished, receive, {})
+	task, busy = session, true
+	if not session or not session:setEnvironment({}) or not session:start() then
+		finished()
+	end
 end
 
 local function copyTextToClipboard()
@@ -111,5 +150,5 @@ end
 return {
 	{ mods = { "alt" }, key = "g", description = "Paste typed text", fn = copyTextToClipboard },
 	{ mods = { "alt", "ctrl" }, key = "d", description = "Open kitty dnd with clipboard", fn = openKittyDndFromClipboard },
-	{ mods = { "cmd", "alt" }, key = "p", description = "Copy credential from secrets file", fn = copySecretToClipboard },
+	{ mods = { "cmd", "alt" }, key = "p", description = "Copy protected credential", fn = copySecretToClipboard },
 }
