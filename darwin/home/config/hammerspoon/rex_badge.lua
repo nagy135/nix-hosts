@@ -99,12 +99,14 @@ function badge.start()
 	badge.canvas = hs.canvas.new({ x = 0, y = 0, w = 100, h = 24 })
 		:level(hs.canvas.windowLevels.floating)
 		:behavior({ "canJoinAllSpaces", "fullScreenAuxiliary", "ignoresCycle" })
-	badge.watcher = hs.application.watcher.new(function(_, event, app)
-		if event == hs.application.watcher.activated then
-			attach(app)
-		elseif badge.observer and (event == hs.application.watcher.deactivated or
-			(event == hs.application.watcher.terminated and app and app:bundleID() == "com.superlogical.rex")) then
-			detach()
+	-- macOS can report the previous app's deactivation after Rex activates.
+	-- Resolve each burst of notifications once, using the final focus owner.
+	badge.focusTimer = hs.timer.delayed.new(0.04, function()
+		attach(hs.application.frontmostApplication())
+	end)
+	badge.watcher = hs.application.watcher.new(function(_, event)
+		if event == hs.application.watcher.activated or event == hs.application.watcher.deactivated then
+			badge.focusTimer:start()
 		end
 	end):start()
 	attach(hs.application.frontmostApplication())
