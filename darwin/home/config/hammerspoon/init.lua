@@ -19,3 +19,5 @@ appendBindings(require("bindings.language"))
 
 table.insert(hotkeys, hotkeyUtils.createPickerBinding(hotkeys))
 hotkeyUtils.bindAll(hotkeys)
+
+require("rex_badge").start()
