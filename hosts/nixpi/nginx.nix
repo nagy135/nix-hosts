@@ -148,6 +148,15 @@
       };
     };
 
+    # Native uploads omit Origin. Only the private web UI may submit browser forms.
+    appendHttpConfig = ''
+      map $http_origin $relay_origin_allowed {
+        default 0;
+        "" 1;
+        "https://nixpi.tail6650cb.ts.net:8445" 1;
+      }
+    '';
+
     # Started manually with Docker Compose in ~/services/file-relay.
     virtualHosts."relay.infiniter.tech" = {
       enableACME = true;
@@ -171,8 +180,7 @@
         proxyPass = "http://127.0.0.1:13006";
         extraConfig = ''
           if ($http_tailscale_user_login != "viktor.nagy1995@gmail.com") { return 403; }
-          # Block browser forms from other origins. Native clients omit Origin.
-          if ($http_origin !~ "^($|https://nixpi[.]tail6650cb[.]ts[.]net:8445$)") { return 403; }
+          if ($relay_origin_allowed = 0) { return 403; }
           # The app enforces 200 MB per file; allow multipart overhead here.
           client_max_body_size 201m;
           client_body_timeout 1800s;
