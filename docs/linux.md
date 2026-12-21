@@ -80,11 +80,17 @@ SSH; no rebuild is needed for individual pages. See [HTML sharing](html-sharing.
 ## File relay on nixpi
 
 `relay.infiniter.tech` uses the existing Websupport DDNS updater and nginx/ACME.
-nginx forwards to `127.0.0.1:13006`, allowing streaming multipart uploads up to
-the application's 200 MB file limit. The application is started manually with
-Docker Compose from `/home/infiniter/services/file-relay`; no application
-systemd unit is managed here. Set `PUBLIC_BASE_URL=https://relay.infiniter.tech`
-in that checkout's `.env`, then run `docker compose up -d --build`.
+Only download links, video playback and required assets are public. Keep
+the Compose service in `/home/infiniter/services/file-relay` bound to
+`127.0.0.1:13006` and set `PUBLIC_BASE_URL=https://relay.infiniter.tech`.
+Run `docker compose up -d --build --wait` to deploy without deleting the data volume.
 
-Upload with `curl -fsS -F 'file=@test.txt' https://relay.infiniter.tech/upload`.
-The response contains a public UUID download URL. Files expire after seven days.
+The upload UI, POST /upload and password-protected dashboard use Tailscale Serve.
+On nixpi enable the persistent proxy with
+`tailscale serve --bg --https=8445 http://127.0.0.1:13096`. Verify with
+`tailscale serve status`. Keep this port tailnet-only. The nginx loopback
+listener checks the Serve login header and browser origin before proxying.
+Test from an authorized device with
+`curl -fsS -F 'file=@test.txt' https://nixpi.tail6650cb.ts.net:8445/upload`.
+The returned public UUID link expires in one hour by default. Check that public
+POST /upload and GET /dashboard return 404 after any proxy change.

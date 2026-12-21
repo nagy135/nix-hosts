@@ -153,9 +153,26 @@
       enableACME = true;
       forceSSL = true;
 
+      # Only downloads, video playback and their static dependencies are public.
+      locations."/".return = "404";
+      locations."~ ^/(?:[0-9a-f-]+|download/[0-9a-f-]+/[^/]+|favicon[.]ico|styles[.]css|assets/(?:styles/[a-z-]+[.]css|video[.]js|shared/countdown[.]js))$" = {
+        proxyPass = "http://127.0.0.1:13006";
+        extraConfig = ''
+          if ($request_method !~ ^(GET|HEAD)$) { return 404; }
+          proxy_set_header Authorization "";
+        '';
+      };
+    };
+
+    # Tailscale Serve supplies the verified identity on this loopback listener.
+    virtualHosts."file-relay-private" = {
+      listen = [{addr = "127.0.0.1"; port = 13096;}];
       locations."/" = {
         proxyPass = "http://127.0.0.1:13006";
         extraConfig = ''
+          if ($http_tailscale_user_login != "viktor.nagy1995@gmail.com") { return 403; }
+          # Block browser forms from other origins. Native clients omit Origin.
+          if ($http_origin !~ "^($|https://nixpi[.]tail6650cb[.]ts[.]net:8445$)") { return 403; }
           # The app enforces 200 MB per file; allow multipart overhead here.
           client_max_body_size 201m;
           client_body_timeout 1800s;
