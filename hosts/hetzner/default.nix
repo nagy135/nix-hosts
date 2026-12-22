@@ -13,6 +13,7 @@
     ../../modules/services/expenses.nix
     ../../modules/services/sentinel.nix
     ../../modules/services/websupport-ddns.nix
+    ../../modules/services/html-sharing.nix
     (import ../../modules/opencode-projects.nix {
       enable = false;
       projectPaths = [
@@ -39,9 +40,15 @@
   };
 
   services.infiniter.sentinel.domain = "hetzner-status.infiniter.tech";
+  services.infiniter.htmlSharing = {
+    enable = true;
+    directory = "/var/www/html-sharing";
+  };
+
   services.infiniter.websupportDDNS = {
     enable = true;
     zone = "infiniter.tech";
+    records = ["html"];
   };
 
   # Allow the nixpi user to connect directly to this host.

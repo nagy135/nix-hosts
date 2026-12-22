@@ -29,7 +29,6 @@ in {
     ../../modules/services/agent-office.nix
     ../../modules/services/system-status.nix
     ../../modules/services/websupport-ddns.nix
-    ../../modules/services/html-sharing.nix
     ../../modules/services/fitness-ai.nix
     ../../modules/services/wiki-around-me.nix
     ../../modules/services/travel-planner.nix
@@ -82,11 +81,6 @@ in {
 
   services.infiniter.systemStatus.enable = false;
 
-  services.infiniter.htmlSharing = {
-    enable = true;
-    directory = "/var/www/html-sharing";
-  };
-
   services.infiniter.websupportDDNS = {
     enable = true;
     zone = "infiniter.tech";
@@ -104,7 +98,6 @@ in {
       "recipes"
       "guitar"
       "timer"
-      "html"
     ];
   };
 

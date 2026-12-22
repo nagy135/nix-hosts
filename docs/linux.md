@@ -71,7 +71,7 @@ Hetzner owns the WoW runtime, durable data and DNS; nixpi is source-only.
 See [WoW ownership and deployment](wow-browser.md) for paths,
 verification and the nixpi retirement record.
 
-## HTML sharing on nixpi
+## HTML sharing on Hetzner
 
 `html.infiniter.tech/<name>` serves uploaded HTML files from the configurable
 `services.infiniter.htmlSharing.directory`. Upload one self-contained file over
