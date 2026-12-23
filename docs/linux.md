@@ -94,3 +94,20 @@ Test from an authorized device with
 `curl -fsS -F 'file=@test.txt' https://nixpi.tail6650cb.ts.net:8445/upload`.
 The returned public UUID link expires in one hour by default. Check that public
 POST /upload and GET /dashboard return 404 after any proxy change.
+
+## Audio Notifications
+
+Hetzner runs the private notification API and Kokoro with Docker Compose.
+Clone `git@github.com:nagy135/audio-notifications.git` (main) as root into
+`/var/lib/audio-notifications`, provision its ignored `.env` with `API_TOKEN`
+(mode 0600), and run `docker compose build` there before the first switch.
+For upgrades pull main, rebuild the images and restart `audio-notifications`.
+Keep the Compose project directory name and the SQLite volume across updates.
+
+The API binds to 127.0.0.1:18787 because WoW uses 8787. The
+`audio-notifications-https` unit runs Tailscale Serve in the foreground.
+Check both units, `tailscale serve status` and
+`https://hetzner.tail6650cb.ts.net:8444/health` from the tailnet.
+The next nixpi activation retires the previous manual deployment without
+deleting the database. Verify the old listener and containers are stopped
+before removing the retirement unit.

@@ -8,6 +8,7 @@
     ./networking.nix
     ./system.nix
     ./nginx.nix
+    ../../modules/services/audio-notifications.nix
     ../../modules/services/wow-browser.nix
     ../../modules/services/doke.nix
     ../../modules/services/expenses.nix

@@ -51,6 +51,36 @@ in {
     extraSetFlags = ["--netfilter-mode=off" "--ssh=false" "--accept-routes=false"];
   };
 
+  # Retire the manually deployed Compose stack on the next nixpi switch.
+  # Keep the SQLite volume and checkout for recovery. Never run user-owned
+  # Compose files as root or reset unrelated Tailscale Serve endpoints.
+  systemd.services.retire-audio-notifications = {
+    description = "Retire the old nixpi Audio Notifications deployment";
+    wantedBy = ["multi-user.target"];
+    requires = ["docker.service" "tailscaled.service"];
+    after = ["docker.service" "tailscaled.service"];
+    path = [pkgs.docker pkgs.tailscale pkgs.jq];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      config=$(tailscale serve status --json)
+      if jq -e 'any(.Web["nixpi.tail6650cb.ts.net:8444"].Handlers["/"]; .Proxy == "http://127.0.0.1:8787")' <<< "$config" >/dev/null; then
+        tailscale serve --https=8444 off
+      fi
+      for service in server kokoro; do
+        ids=$(docker ps -aq \
+          --filter label=com.docker.compose.project.working_dir=/home/infiniter/services/audio-notifications \
+          --filter label=com.docker.compose.service="$service")
+        for id in $ids; do
+          docker update --restart=no "$id"
+          docker stop "$id"
+        done
+      done
+    '';
+  };
+
   # T3 Connect uses cloudflared from PATH; keep its tunnel client managed by Nix.
   # Kitty's terminal definition lets SSH shells redraw input correctly.
   environment.systemPackages = [t3code codex claude-code pkgs.cloudflared pkgs.stow pkgs.delta pkgs.glab pkgs.kitty.terminfo];
