@@ -26,8 +26,8 @@
     serviceConfig = {
       Type = "oneshot";
       UMask = "0077";
-      # A busy live database can make SQLite's backup restart indefinitely.
-      TimeoutStartSec = "5min";
+      # Allow for copying, checking and compressing a multi-GB database on SD.
+      TimeoutStartSec = "30min";
     };
     path = [pkgs.sqlite pkgs.coreutils pkgs.findutils pkgs.gzip];
     script = ''
@@ -37,8 +37,12 @@
         backup_dir=/var/lib/uptime-dashboard/backups
         backup="$backup_dir/fleet-$(date -u +%F).sqlite.gz"
         temporary=$(mktemp "$backup_dir/.fleet-XXXXXXXX.sqlite")
-        trap 'rm -f "$temporary" "$temporary.gz"' EXIT
-        sqlite3 /var/lib/uptime-dashboard/data/fleet.sqlite ".backup '$temporary'"
+        trap 'rm -f "$temporary" "$temporary-journal" "$temporary-wal" "$temporary-shm" "$temporary.gz"' EXIT
+        # Pin one WAL snapshot so incoming checks cannot restart the backup.
+        sqlite3 -bail -readonly /var/lib/uptime-dashboard/data/fleet.sqlite \
+          ".timeout 10000" "BEGIN" "SELECT count(*) FROM sqlite_schema" \
+          ".backup '$temporary'" "COMMIT" >/dev/null
+        test "$(sqlite3 -bail "$temporary" 'PRAGMA quick_check')" = ok
         gzip -1 "$temporary"
         gzip -t "$temporary.gz"
         mv -f "$temporary.gz" "$backup"
