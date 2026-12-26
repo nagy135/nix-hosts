@@ -35,9 +35,13 @@ in {
       ProtectHome = true;
       ProtectSystem = "strict";
       RestrictAddressFamilies = ["AF_INET" "AF_INET6" "AF_UNIX"];
-      MemoryMax = "512M";
+      MemoryMax = "1G";
     };
   };
+
+  # Each WebSocket uses a client connection and one upstream connection.
+  # Leave room for 300 artists, asset downloads and the other virtual hosts.
+  services.nginx.eventsConfig = "worker_connections 4096;";
 
   services.nginx.virtualHosts = {
     ${frontend} = {
