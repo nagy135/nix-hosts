@@ -43,7 +43,6 @@ in {
     settings.picker = "alt+shift+k";
     apps = {
       "ctrl+alt+cmd+c" = "Calculator";
-      "ctrl+alt+cmd+f" = "Finder";
       "alt+1" = "Ardia";
       "alt+shift+cmd+a" = "Audio Notifications";
       "alt+shift+b" = "BambuStudio";
