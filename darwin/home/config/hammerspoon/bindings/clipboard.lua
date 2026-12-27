@@ -17,6 +17,6 @@ local function openKittyDndFromClipboard()
 end
 
 return {
-	{ mods = { "alt" }, key = "g", description = "Paste typed text", fn = copyTextToClipboard },
-	{ mods = { "alt", "ctrl" }, key = "d", description = "Open kitty dnd with clipboard", fn = openKittyDndFromClipboard },
+	pasteText = copyTextToClipboard,
+	openKittyDnd = openKittyDndFromClipboard,
 }

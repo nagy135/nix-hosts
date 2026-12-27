@@ -27,6 +27,4 @@ local function layoutSwitcher()
 	chooser:show()
 end
 
-return {
-	{ mods = { "ctrl" }, key = "space", description = "Open keyboard layout picker", fn = layoutSwitcher },
-}
+return { switch = layoutSwitcher }

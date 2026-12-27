@@ -29,6 +29,30 @@
     recursive = true;
   };
 
+  home.file.".hammerspoon/shortcuts.lua" = let
+    toHotkey = binding: let
+      parts = lib.splitString "+" binding.shortcut;
+    in
+      (removeAttrs binding ["shortcut"])
+      // {
+        mods = lib.init parts;
+        key = lib.last parts;
+      };
+    hotkeys = map toHotkey (import ./hammerspoon-bindings.nix);
+  in {
+    text = "return ${lib.generators.toLua {} hotkeys}\n";
+    onChange = ''
+      hsCLI=/Applications/Hammerspoon.app/Contents/Frameworks/hs/hs
+      if [[ -x "$hsCLI" ]] && /usr/bin/pgrep -xu "$(id -u)" Hammerspoon >/dev/null; then
+        # Let the IPC reply finish before Hammerspoon replaces its Lua state.
+        if ! run "$hsCLI" -c 'hs.timer.doAfter(0.2, hs.reload)'; then
+          warnEcho "Reload Hammerspoon to apply the new shortcuts."
+        fi
+      fi
+      unset hsCLI
+    '';
+  };
+
   home.file."wezterm" = {
     source = ./config/wezterm/.wezterm.lua;
     target = ".wezterm.lua";

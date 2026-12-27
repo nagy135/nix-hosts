@@ -31,42 +31,17 @@ local function correctGermanWithPi()
 end
 
 return {
-	{
-		mods = { "alt", "shift" },
-		key = "t",
-		description = "Translate German to English",
-		fn = openUrlPrompt("DE => EN", "German", "Translate", function(query)
-			return "https://translate.google.com/?sl=de&tl=en&text=" .. query .. "&op=translate"
-		end),
-	},
-	{
-		mods = { "alt", "ctrl" },
-		key = "t",
-		description = "Translate English to German",
-		fn = openUrlPrompt("EN => DE", "English", "Translate", function(query)
-			return "https://translate.google.com/?sl=en&tl=de&text=" .. query .. "&op=translate"
-		end),
-	},
-	{
-		mods = { "alt", "shift", "ctrl" },
-		key = "t",
-		description = "Find German article",
-		fn = openUrlPrompt("Artikel finder", "der/die/das", "Find", function(query)
-			return "https://www.verbformen.de/deklination/substantive/" .. query .. ".htm"
-		end),
-	},
-	{
-		mods = { "alt" },
-		key = "t",
-		description = "Open German conjugation lookup",
-		fn = openUrlPrompt("Translate (konjugation)", "dictionary", "Translate", function(query)
-			return "https://www.verbformen.de/konjugation/?w=" .. query
-		end),
-	},
-	{
-		mods = { "cmd", "alt" },
-		key = "t",
-		description = "Correct German sentence with pi",
-		fn = correctGermanWithPi,
-	},
+	germanToEnglish = openUrlPrompt("DE => EN", "German", "Translate", function(query)
+		return "https://translate.google.com/?sl=de&tl=en&text=" .. query .. "&op=translate"
+	end),
+	englishToGerman = openUrlPrompt("EN => DE", "English", "Translate", function(query)
+		return "https://translate.google.com/?sl=en&tl=de&text=" .. query .. "&op=translate"
+	end),
+	article = openUrlPrompt("Artikel finder", "der/die/das", "Find", function(query)
+		return "https://www.verbformen.de/deklination/substantive/" .. query .. ".htm"
+	end),
+	conjugation = openUrlPrompt("Translate (konjugation)", "dictionary", "Translate", function(query)
+		return "https://www.verbformen.de/konjugation/?w=" .. query
+	end),
+	correctGerman = correctGermanWithPi,
 }

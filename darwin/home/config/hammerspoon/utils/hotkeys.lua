@@ -2,6 +2,7 @@ local hs = hs
 local chooser = require("utils.chooser")
 
 local M = {}
+local actions = {}
 
 local raycastKeybindsPath = os.getenv("HOME") .. "/.dots/raycast/raycast-keybinds-keybinds.json"
 
@@ -24,12 +25,36 @@ local function formatBind(mods, key)
 	return prefix .. key
 end
 
+-- The launcher calls the same function as a physical keypress, once.
+function M.run(action)
+	local fn = actions[action]
+	if not fn then
+		hs.alert.show("Hammerspoon binding unavailable")
+		return
+	end
+	fn()
+end
+
 function M.bindAll(hotkeys)
+	local rex = require("rex_badge")
+	local rexShortcut
 	for _, hotkey in ipairs(hotkeys) do
-		if hotkey.fn then
-			hs.hotkey.bind(hotkey.mods, hotkey.key, hotkey.fn, nil, hotkey.repeatFn)
+		if hotkey.action then
+			local group, name = hotkey.action:match("^([%w_]+)%.([%w_]+)$")
+			assert(group, "Invalid Hammerspoon action: " .. hotkey.action)
+			local module = group == "rex" and rex or require("bindings." .. group)
+			assert(type(module[name]) == "function", "Unknown Hammerspoon action: " .. hotkey.action)
+			hotkey.fn = module[name]
+			actions[hotkey.action] = hotkey.fn
+		end
+		if hotkey.rexOnly then
+			assert(not rexShortcut, "Only one Rex badge shortcut is supported")
+			rexShortcut = hotkey
+		else
+			hs.hotkey.bind(hotkey.mods, hotkey.key, hotkey.fn, nil, hotkey.repeatable and hotkey.fn or nil)
 		end
 	end
+	rex.start(rexShortcut)
 end
 
 local function loadRaycastKeybinds()

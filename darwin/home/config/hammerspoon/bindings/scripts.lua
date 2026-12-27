@@ -14,7 +14,7 @@ local function runTabberProcess()
 end
 
 return {
-	{ mods = { "alt", "shift" }, key = "i", description = "Resize clipboard image", fn = resizeClipboardImage },
-	{ mods = { "alt", "shift" }, key = "g", description = "Run tabber grab", fn = runTabberGrab },
-	{ mods = { "alt", "shift" }, key = "p", description = "Run tabber process", fn = runTabberProcess },
+	resizeClipboardImage = resizeClipboardImage,
+	tabberGrab = runTabberGrab,
+	tabberProcess = runTabberProcess,
 }

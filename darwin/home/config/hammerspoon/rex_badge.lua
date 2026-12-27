@@ -122,6 +122,7 @@ end
 
 local function detach()
 	stopPosition()
+	badge.refresh = nil
 	if badge.toggle then
 		badge.toggle:delete()
 		badge.toggle = nil
@@ -131,6 +132,16 @@ local function detach()
 		badge.observer = nil
 	end
 	badge.canvas:hide()
+end
+
+function badge.toggleBadge()
+	local app = hs.application.frontmostApplication()
+	if not badge.refresh or not app or app:bundleID() ~= "com.superlogical.rex" then
+		hs.alert.show("Focus Rex to toggle the badge")
+		return
+	end
+	badge.hidden = not badge.hidden
+	badge.refresh()
 end
 
 local function attach(app)
@@ -165,14 +176,15 @@ local function attach(app)
 		observer:addWatcher(ax, event)
 	end
 	badge.observer = observer:start()
-	badge.toggle = hs.hotkey.bind({ "ctrl", "alt", "cmd" }, "b", function()
-		badge.hidden = not badge.hidden
-		refresh()
-	end)
+	badge.refresh = refresh
+	if badge.shortcut then
+		badge.toggle = hs.hotkey.bind(badge.shortcut.mods, badge.shortcut.key, badge.shortcut.fn)
+	end
 	refresh()
 end
 
-function badge.start()
+function badge.start(shortcut)
+	badge.shortcut = shortcut
 	-- Without a mouse callback the canvas passes clicks through to Rex.
 	badge.canvas = hs.canvas.new({ x = 0, y = 0, w = 100, h = 24 })
 		:level(hs.canvas.windowLevels.floating)
