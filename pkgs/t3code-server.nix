@@ -11,11 +11,11 @@
 }:
 stdenv.mkDerivation rec {
   pname = "t3code-server";
-  version = "0.1.16";
+  version = "0.1.18";
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/t3-${version}-linux-arm64.tar.gz";
-    sha256 = "44663d582c950774ef9fb1507349d96102dd3e71f5b728a88e20acf67b447c04";
+    sha256 = "2ca70437fa3e5ab01db0c9f97a8d4a8e9cd5f774815522816536f1ba6ed09bb5";
   };
 
   nativeBuildInputs = [autoPatchelfHook makeWrapper];
