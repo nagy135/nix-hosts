@@ -5,6 +5,26 @@
   ...
 }: let
   atuinPackage = inputs.nixpkgs-atuin.legacyPackages.${pkgs.stdenv.hostPlatform.system}.atuin;
+  # Clang 23 rejects the git_config_entries ** passed to a void ** store.
+  # Use the value form until gitstatus's libgit2 fork fixes the call.
+  gitstatusLib = pkgs.gitstatus.romkatv_libgit2.overrideAttrs (old: {
+    postPatch =
+      (old.postPatch or "")
+      + ''
+        substituteInPlace src/config_file.c \
+          --replace-fail '__atomic_store(&entry->payload, &entries,' '__atomic_store_n(&entry->payload, entries,'
+      '';
+  });
+  powerlevel10k = pkgs.zsh-powerlevel10k.override {
+    gitstatus = pkgs.gitstatus.overrideAttrs (old: {
+      buildInputs =
+        map (dep:
+          if dep == pkgs.gitstatus.romkatv_libgit2
+          then gitstatusLib
+          else dep)
+        old.buildInputs;
+    });
+  };
   functionsScripts = pkgs.writeShellScript "zshfunctions" ''
     fzfvim(){
     # find file in $1, open it with vim and put it into clipboard
@@ -121,8 +141,8 @@
     }
   '';
 in {
-  home.packages = with pkgs; [
-    zsh-powerlevel10k
+  home.packages = [
+    powerlevel10k
     atuinPackage
   ];
 
@@ -186,7 +206,7 @@ in {
     plugins = [
       {
         name = "powerlevel10k";
-        src = pkgs.zsh-powerlevel10k;
+        src = powerlevel10k;
         file = "share/zsh-powerlevel10k/powerlevel10k.zsh-theme";
       }
       {
