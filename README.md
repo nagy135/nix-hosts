@@ -125,6 +125,12 @@ On the personal Mac use `nh darwin switch -H personal .` instead. The dot means 
 
 A Darwin switch includes Home Manager. Use the last row for a standalone Home Manager update. If you maintain a standalone profile as well, run its command last. Reopen your shell to pick up shell changes.
 
+### Edit shortcuts on sensory
+
+Edit [keybind-launcher.nix](darwin/home/keybind-launcher.nix). Add application shortcuts to `apps`, for example `"alt+8" = "Safari";`. The `raycast` and `hammerspoon` entries in `bind` appear in the picker while those apps keep their global shortcuts.
+
+Run `nh home switch -c 'Viktor@sensory' .` here to regenerate `~/.config/keybind-launcher/config.toml`. Check the running agent with `keybind-launcher status`. Install or update the app separately with the [launcher installer](https://github.com/nagy135/keybind-launcher).
+
 ### Update several Mac dependencies together
 
 To refresh the Mac package set, nix-darwin, Home Manager and Neovim while leaving the Linux pins alone, run the following from the repository. Substitute `personal` on that Mac.

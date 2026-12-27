@@ -11,6 +11,7 @@
     sensory = {
       username = "Viktor";
       modules = [darwin.work];
+      homeModules = [../darwin/home/keybind-launcher.nix];
       neruConfig = ../darwin/configuration/neru/sensory/config.toml;
     };
     personal = {
@@ -24,6 +25,7 @@
     inherit (host) username;
     userHome = "/Users/${host.username}";
   };
+  homeModules = host: [../darwin/home] ++ (host.homeModules or []);
   mkMac = _: host: let
     args = homeArgs host;
   in
@@ -46,7 +48,7 @@
             home-manager = {
               backupFileExtension = "save";
               extraSpecialArgs = args;
-              users.${args.username} = import ../darwin/home;
+              users.${args.username}.imports = homeModules host;
             };
           }
         ]
@@ -56,7 +58,7 @@
     lib.nameValuePair "${host.username}@${name}" (hm.lib.homeManagerConfiguration {
       pkgs = inputs.nixpkgs-darwin.legacyPackages.${platform};
       extraSpecialArgs = homeArgs host;
-      modules = [../darwin/home];
+      modules = homeModules host;
     });
 in {
   flake = {

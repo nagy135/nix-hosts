@@ -17,7 +17,7 @@ appendBindings(require("bindings.search"))
 appendBindings(require("bindings.clipboard"))
 appendBindings(require("bindings.language"))
 
--- Keybind Launcher now owns Option+Shift+K.
+-- keybind-launcher now owns Option+Shift+K.
 -- table.insert(hotkeys, hotkeyUtils.createPickerBinding(hotkeys))
 hotkeyUtils.bindAll(hotkeys)
 
