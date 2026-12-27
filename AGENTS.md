@@ -19,6 +19,28 @@ Run as the named user in `~/Code/nix-hosts`. Clone using the README on a new mac
 
 Check the build diff before activation. Darwin includes Home Manager. If a standalone home was active, preserve that workflow by applying it last. Verify `darwin-version --json`, the system profile and the affected user files. Compare the selected `darwinConfigurations.<host>.system` output with `/run/current-system`. Roll back using the generation recorded before deployment.
 
+### Updating and verifying sensory
+
+Work locally as `Viktor` in `/Users/Viktor/Code/nix-hosts`. The Mac pushes `master` directly to `origin` (`git@github.com:nagy135/nix-hosts.git`). For a requested Mac dependency refresh, run `nix flake update nixpkgs-darwin nix-darwin home-manager-darwin nvf-darwin` and review `git diff -- flake.lock` before the checks above. Both Macs share those pins. Activate only the requested target.
+
+After step 3 above, build and review the diff, switch Darwin, then apply the standalone home profile as shown in the `sensory` row. Verify both profiles against the published commit. If a later commit only changes documentation, pull it without reactivating and set `deployed` below to the last deployed commit's full SHA.
+
+```sh
+(
+  set -eu
+  deployed=$(git rev-parse HEAD)
+  test "$(darwin-version --json | jq -er .configurationRevision)" = "$deployed"
+  ref="git+file://$PWD?rev=$deployed"
+  system=$(nix eval --raw --no-write-lock-file "$ref#darwinConfigurations.sensory.system.outPath")
+  home=$(nix eval --raw --no-write-lock-file "$ref"'#homeConfigurations."Viktor@sensory".activationPackage.outPath')
+  test "$system" = "$(readlink -f /run/current-system)"
+  test "$system" = "$(readlink -f /nix/var/nix/profiles/system)"
+  test "$home" = "$(readlink -f ~/.local/state/nix/profiles/home-manager)"
+  test "$(readlink -f ~/.zshrc)" = "$(readlink -f "$home/home-files/.zshrc")"
+  nix store info
+)
+```
+
 ## NixOS
 
 Use the root-owned checkout at `/etc/nix-hosts`. Leave `/etc/nixos` in place for recovery and runtime files, including `/etc/nixos/secrets/`. Always pass a flake target explicitly. A bare rebuild can select the old checkout.
