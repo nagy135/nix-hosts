@@ -4,20 +4,20 @@
   ...
 }: let
   toml = pkgs.formats.toml {};
-  external = key: description: lua: {
-    inherit key description;
+  external = key: description: symbol: lua: {
+    inherit key description symbol;
     register = false;
     script = "/Applications/Hammerspoon.app/Contents/Frameworks/hs/hs";
     args = ["-c" lua];
   };
 
   # Raycast still registers these. Derive the keystroke from the displayed shortcut.
-  raycast = key: title: let
+  raycast = key: title: symbol: let
     parts = lib.splitString "+" key;
     mods = lib.concatMapStringsSep "," builtins.toJSON (lib.init parts);
     letter = builtins.toJSON (lib.last parts);
   in
-    external key title ''
+    external key title symbol ''
       if hs.application.get("com.raycast.macos") then
         hs.eventtap.keyStroke({${mods}}, ${letter}, 0)
       else
@@ -25,9 +25,23 @@
       end
     '';
 
+  # Keep launcher-specific presentation out of the shared Hammerspoon bindings.
+  symbols = {
+    "navigation.helloWorld" = "exclamationmark.bubble";
+    "navigation.left" = "arrow.left";
+    "navigation.down" = "arrow.down";
+    "navigation.up" = "arrow.up";
+    "navigation.right" = "arrow.right";
+    "layout.switch" = "keyboard";
+    "scripts.resizeClipboardImage" = "photo";
+    "clipboard.pasteText" = "textformat";
+    "clipboard.openKittyDnd" = "clipboard";
+    "rex.toggleBadge" = "bell.badge";
+  };
   hammerspoon = binding:
     external binding.shortcut
     (binding.description + lib.optionalString (binding.rexOnly or false) " (Rex only)")
+    (symbols.${binding.action} or "terminal")
     ''require("utils.hotkeys").run(${builtins.toJSON binding.action})'';
 
   group = name: map (binding: binding // {group = name;});
@@ -76,31 +90,31 @@ in {
       ]
       ++ group "Hammerspoon" (map hammerspoon (import ./hammerspoon-bindings.nix))
       ++ group "Window Management" [
-        (raycast "alt+f" "Maximize")
-        (raycast "alt+d" "Switch Windows")
-        (raycast "alt+h" "Left Half")
-        (raycast "alt+l" "Right Half")
-        (raycast "alt+k" "Top Half")
-        (raycast "alt+j" "Bottom Half")
-        (raycast "alt+shift+," "Top Left Sixth")
-        (raycast "alt+shift+." "Top Right Sixth")
-        (raycast "alt+," "Bottom Left Sixth")
-        (raycast "alt+." "Bottom Right Sixth")
-        (raycast "alt+n" "Move to Next Display")
-        (raycast "alt+shift+n" "Move to Previous Display")
+        (raycast "alt+f" "Maximize" "rectangle.inset.filled")
+        (raycast "alt+d" "Switch Windows" "macwindow.on.rectangle")
+        (raycast "alt+h" "Left Half" "rectangle.lefthalf.inset.filled")
+        (raycast "alt+l" "Right Half" "rectangle.righthalf.inset.filled")
+        (raycast "alt+k" "Top Half" "rectangle.tophalf.inset.filled")
+        (raycast "alt+j" "Bottom Half" "rectangle.bottomhalf.inset.filled")
+        (raycast "alt+shift+," "Top Left Sixth" "arrow.up.left.square")
+        (raycast "alt+shift+." "Top Right Sixth" "arrow.up.right.square")
+        (raycast "alt+," "Bottom Left Sixth" "arrow.down.left.square")
+        (raycast "alt+." "Bottom Right Sixth" "arrow.down.right.square")
+        (raycast "alt+n" "Move to Next Display" "arrow.right.to.line")
+        (raycast "alt+shift+n" "Move to Previous Display" "arrow.left.to.line")
       ]
       ++ group "Raycast" [
-        (raycast "alt+c" "Clipboard History")
-        (raycast "alt+shift+c" "Search Screenshots")
-        (raycast "alt+shift+e" "Search Emoji & Symbols")
-        (raycast "alt+shift+cmd+p" "Pick Color")
-        (raycast "alt+cmd+m" "Toggle Play/Pause")
-        (raycast "alt+shift+d" "Toggle System Appearance")
-        (raycast "alt+b" "Manage Bluetooth Connections")
-        (raycast "alt+shift+cmd+b" "Bluetooth")
-        (raycast "alt+x" "Kill Process")
-        (raycast "alt+shift+x" "Restart Frontmost App")
-        (raycast "alt+cmd+c" "Confetti")
+        (raycast "alt+c" "Clipboard History" "doc.on.clipboard")
+        (raycast "alt+shift+c" "Search Screenshots" "camera.viewfinder")
+        (raycast "alt+shift+e" "Search Emoji & Symbols" "face.smiling")
+        (raycast "alt+shift+cmd+p" "Pick Color" "eyedropper")
+        (raycast "alt+cmd+m" "Toggle Play/Pause" "playpause")
+        (raycast "alt+shift+d" "Toggle System Appearance" "circle.lefthalf.filled")
+        (raycast "alt+b" "Manage Bluetooth Connections" "antenna.radiowaves.left.and.right")
+        (raycast "alt+shift+cmd+b" "Bluetooth" "bolt.horizontal.circle")
+        (raycast "alt+x" "Kill Process" "xmark.octagon")
+        (raycast "alt+shift+x" "Restart Frontmost App" "restart.circle")
+        (raycast "alt+cmd+c" "Confetti" "party.popper")
       ];
   };
 }
