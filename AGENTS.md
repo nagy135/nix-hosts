@@ -41,6 +41,32 @@ After step 3 above, build and review the diff, switch Darwin, then apply the sta
 )
 ```
 
+### Hammerspoon shortcuts on sensory
+
+For changes confined to [the shared bindings](darwin/home/hammerspoon-bindings.nix), use the [standalone Home Manager workflow](README.md#edit-shortcuts-on-sensory). Both Macs use these bindings. On sensory they also populate Keybind Launcher. Run locally as `Viktor` in `/Users/Viktor/Code/nix-hosts` after the checks, direct push to `origin/master` and fast-forward pull above.
+
+Run `nh home build -c 'Viktor@sensory' .`, review the diff, then run `nh home switch -c 'Viktor@sensory' .`. Home Manager asks Hammerspoon to reload when the generated shortcuts change. Verify the standalone profile and both apps after the reload. A home-only switch leaves the Darwin system revision unchanged.
+
+```sh
+(
+  set -eu
+  deployed=$(git rev-parse HEAD)
+  ref="git+file://$PWD?rev=$deployed"
+  home=$(nix eval --raw --no-write-lock-file "$ref"'#homeConfigurations."Viktor@sensory".activationPackage.outPath')
+  test "$home" = "$(readlink -f ~/.local/state/nix/profiles/home-manager)"
+  for file in .hammerspoon/shortcuts.lua .config/keybind-launcher/config.toml; do
+    cmp "$home/home-files/$file" "$HOME/$file"
+  done
+  ~/.local/bin/keybind-launcher validate
+  ~/.local/bin/keybind-launcher reload
+  ~/.local/bin/keybind-launcher status
+  ~/.local/bin/keybind-launcher list
+  hs -c 'for _,k in ipairs(hs.hotkey.getHotkeys()) do print(k.idx) end'
+)
+```
+
+Check that the launcher reports a valid configuration and the expected actions. Compare the affected keys in Hammerspoon with the launcher entries. A disabled binding should disappear from both lists. Rex-only shortcuts are active only in Rex.
+
 ## NixOS
 
 Use the root-owned checkout at `/etc/nix-hosts`. Leave `/etc/nixos` in place for recovery and runtime files, including `/etc/nixos/secrets/`. Always pass a flake target explicitly. A bare rebuild can select the old checkout.
