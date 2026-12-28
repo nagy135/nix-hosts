@@ -20,8 +20,8 @@ in [
   # (bind "alt+shift+t" "language.germanToEnglish" "Translate German to English")
   # (bind "alt+ctrl+t" "language.englishToGerman" "Translate English to German")
   (bind "alt+shift+ctrl+t" "language.article" "Find German article")
-  (bind "alt+t" "language.conjugation" "Open German conjugation lookup")
-  (bind "cmd+alt+t" "language.correctGerman" "Correct German sentence with pi")
+  # (bind "alt+t" "language.conjugation" "Open German conjugation lookup")
+  # (bind "cmd+alt+t" "language.correctGerman" "Correct German sentence with pi")
 
   ((bind "ctrl+alt+cmd+b" "rex.toggleBadge" "Toggle Rex badge") // {rexOnly = true;})
   # (bind "alt+shift+s" "search.bang" "Open bang search prompt")
