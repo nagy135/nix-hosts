@@ -57,6 +57,7 @@ in {
       "alt+5" = "Mail";
       "ctrl+alt+cmd+p" = "Pipelines";
       "alt+p" = "Progress Notifier";
+      "alt+t" = "Quick Translator";
       "alt+2" = "Rex";
       "alt+m" = "Spotify";
       "alt+a" = "T3 Code (Beta)";
