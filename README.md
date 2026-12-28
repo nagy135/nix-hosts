@@ -129,7 +129,7 @@ A Darwin switch includes Home Manager. Use the last row for a standalone Home Ma
 
 Edit [hammerspoon-bindings.nix](darwin/home/hammerspoon-bindings.nix) to change a Hammerspoon shortcut or its picker label. For example, `(bind "alt+g" "clipboard.pasteText" "Paste typed text")` calls the `pasteText` function exported by [clipboard.lua](darwin/home/config/hammerspoon/bindings/clipboard.lua). Use `repeating` for actions that should repeat while the key is held. Both Macs use these bindings. Only sensory also lists them in keybind-launcher.
 
-Edit [keybind-launcher.nix](darwin/home/keybind-launcher.nix) for the picker and overview shortcuts and the ordered groups in `bind`. Move entries or entire groups to change their display order. Hammerspoon entries follow the shared bindings file. Keep the corresponding shortcuts assigned in Raycast.
+Edit [keybind-launcher.nix](darwin/home/keybind-launcher.nix) for the picker shortcut and the ordered groups in `bind`. Press **⌘,** inside the picker to toggle the overview. Move entries or entire groups to change their display order. Hammerspoon entries follow the shared bindings file. Keep the corresponding shortcuts assigned in Raycast.
 
 Run `nh home switch -c 'Viktor@sensory' .` here to regenerate `~/.hammerspoon/shortcuts.lua` and `~/.config/keybind-launcher/config.toml`. Home Manager asks a running Hammerspoon to reload when the generated shortcuts change. Check the running agent with `keybind-launcher status`. Install or update the app separately with the [launcher installer](https://github.com/nagy135/keybind-launcher).
 

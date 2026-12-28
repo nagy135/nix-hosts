@@ -50,10 +50,7 @@ in {
   home.sessionPath = ["$HOME/.local/bin"];
 
   home.file.".config/keybind-launcher/config.toml".source = toml.generate "keybind-launcher.toml" {
-    settings = {
-      picker = "alt+shift+k";
-      overview = "alt+shift+/";
-    };
+    settings.picker = "alt+shift+k";
 
     # The overview follows this order, both between and within groups.
     bind =
