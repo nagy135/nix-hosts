@@ -28,6 +28,12 @@ served. HTML is served with `Cache-Control: no-store` and `X-Robots-Tag` to avoi
 search indexing. These are public links: only put content intended for sharing
 in the configured directory. Images can be embedded in a single HTML file.
 
+Kinzig Homes uploads its photos and thumbnails before replacing the page.
+Only files named by the SHA-256 of their contents under
+`/kinzigtal-rentals-images/<64 lowercase hex digits>.webp` or `.jpg` have a
+one-year immutable cache lifetime. Never overwrite those URLs with new bytes.
+Keep earlier files available for open tabs and rollbacks.
+
 For infrastructure changes, commit and push `master`, pull it on Hetzner and run
 `nixos-rebuild switch --flake /etc/nix-hosts#hetzner` there without changing the lockfile.
 Start `websupport-ddns.service` to create the DNS record immediately. If the

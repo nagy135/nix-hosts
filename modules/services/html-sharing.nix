@@ -35,6 +35,17 @@ in {
       locations."= /".return = "404";
       locations."~ (^|/)\\.".return = "404";
 
+      # Only content-addressed rental images are safe to reuse across releases.
+      locations."~ \"^/kinzigtal-rentals-images/[0-9a-f]{64}[.](webp|jpg)$\"" = {
+        tryFiles = "$uri =404";
+        extraConfig = ''
+          disable_symlinks on;
+          add_header Cache-Control "public, max-age=31536000, immutable";
+          add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+          add_header X-Content-Type-Options "nosniff" always;
+        '';
+      };
+
       locations."/" = {
         tryFiles = "$uri $uri.html =404";
         extraConfig = ''
