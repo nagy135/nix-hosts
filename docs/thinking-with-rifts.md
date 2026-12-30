@@ -22,5 +22,5 @@ Previous releases stay available: replace the `current` symlink to go back.
 For infrastructure changes, follow [AGENTS.md](../AGENTS.md) for `.#hetzner`. On a
 first deployment, start `websupport-ddns.service`, and retry
 `acme-order-renew-portal.infiniter.tech.service` once the A record resolves to
-`91.99.204.136`. Other names in the zone fall back to a wildcard record that points
-to a retired address.
+`91.99.204.136`. Names in the zone without a record of their own fall back to a
+wildcard record for `49.13.139.140`, a separate Ubuntu server outside this flake.
