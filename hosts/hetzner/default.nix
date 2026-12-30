@@ -10,6 +10,7 @@
     ./nginx.nix
     ../../modules/services/audio-notifications.nix
     ../../modules/services/wow-browser.nix
+    ../../modules/services/thinking-with-rifts.nix
     ../../modules/services/doke.nix
     ../../modules/services/expenses.nix
     ../../modules/services/sentinel.nix
