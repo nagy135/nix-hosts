@@ -71,6 +71,7 @@ in {
         (app "alt+cmd+1" "Dia")
         (app "alt+shift+1" "Helium")
         (app "alt+i" "/Applications/Nix Apps/IINA.app")
+        (app "ctrl+alt+cmd+i" "Image-Dreamer")
         (app "alt+shift+s" "Keyfold")
         (app "ctrl+alt+cmd+p" "Pipelines")
         (app "alt+t" "Quick Translator")
