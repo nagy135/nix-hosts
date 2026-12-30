@@ -11,19 +11,21 @@
     args = ["-c" lua];
   };
 
-  # Raycast still registers these. Derive the keystroke from the displayed shortcut.
-  raycast = key: title: symbol: let
+  # The owning app registers the shortcut. Derive the picker action from the same key.
+  ownedShortcut = bundle: owner: key: title: symbol: let
     parts = lib.splitString "+" key;
     mods = lib.concatMapStringsSep "," builtins.toJSON (lib.init parts);
     letter = builtins.toJSON (lib.last parts);
   in
     external key title symbol ''
-      if hs.application.get("com.raycast.macos") then
+      if hs.application.get(${builtins.toJSON bundle}) then
         hs.eventtap.keyStroke({${mods}}, ${letter}, 0)
       else
-        hs.alert.show("Raycast is not running")
+        hs.alert.show(${builtins.toJSON (owner + " is not running")})
       end
     '';
+
+  raycast = ownedShortcut "com.raycast.macos" "Raycast";
 
   # Keep launcher-specific presentation out of the shared Hammerspoon bindings.
   symbols = {
@@ -77,11 +79,12 @@ in {
         (app "alt+shift+7" "Toggl Tracker")
       ]
       ++ group "Utilities" [
-        (app "alt+shift+cmd+s" "Application Sound Control")
+        (app "alt+shift+cmd+o" "Application Sound Control")
         (app "alt+shift+cmd+a" "Audio Notifications")
         (app "alt+shift+cmd+c" "Caffeinate")
         (app "alt+shift+cmd+r" "Mac Screen Recorder")
         (app "alt+p" "Progress Notifier")
+        (ownedShortcut "com.nagy135.typealoud" "TypeAloud" "alt+shift+cmd+s" "TypeAloud: Toggle Dictation" "mic")
         (app "alt+shift+cmd+u" "Usage Notifier")
         (app "alt+shift+cmd+v" "Video Editor")
         (app "alt+shift+cmd+l" "Video Size Limiter")
