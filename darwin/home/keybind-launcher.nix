@@ -77,6 +77,7 @@ in {
         (app "alt+shift+7" "Toggl Tracker")
       ]
       ++ group "Utilities" [
+        (app "alt+shift+cmd+s" "Application Sound Control")
         (app "alt+shift+cmd+a" "Audio Notifications")
         (app "alt+shift+cmd+c" "Caffeinate")
         (app "alt+shift+cmd+r" "Mac Screen Recorder")
