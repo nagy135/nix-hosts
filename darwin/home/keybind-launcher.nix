@@ -93,6 +93,14 @@ in {
         }
         (app "alt+shift+cmd+c" "Caffeinate")
         (app "alt+shift+cmd+r" "Mac Screen Recorder")
+        {
+          key = "ctrl+alt+cmd+s";
+          description = "Machine Status";
+          symbol = "chart.pie";
+          # The panel never takes focus, so a second press has to reach the app instead of switching away from it.
+          script = "/usr/bin/open";
+          args = ["-g" "-b" "io.github.nagy135.machine-status"];
+        }
         (app "alt+p" "Progress Notifier")
         (ownedShortcut "com.nagy135.typealoud" "TypeAloud" "alt+cmd+s" "TypeAloud: Toggle Dictation" "mic")
         (app "alt+shift+cmd+u" "Usage Notifier")
