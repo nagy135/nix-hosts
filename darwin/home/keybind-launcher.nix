@@ -83,6 +83,13 @@ in {
       ++ group "Utilities" [
         (app "alt+shift+cmd+o" "Application Sound Control")
         (app "alt+shift+cmd+a" "Audio Notifications")
+        {
+          key = "ctrl+alt+cmd+a";
+          description = "Audio Notifications: Toggle History";
+          symbol = "clock.arrow.circlepath";
+          script = "/opt/homebrew/bin/audio-notifications";
+          args = ["edge-tab" "history"];
+        }
         (app "alt+shift+cmd+c" "Caffeinate")
         (app "alt+shift+cmd+r" "Mac Screen Recorder")
         (app "alt+p" "Progress Notifier")
