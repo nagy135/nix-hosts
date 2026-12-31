@@ -27,6 +27,27 @@
       };
     };
 
+    # Auto blog; prerendered TanStack Start releases, published from the Mac.
+    virtualHosts."autoblog.infiniter.tech" = {
+      enableACME = true;
+      forceSSL = true;
+      root = "/var/www/auto-blog/current";
+
+      locations."/" = {
+        tryFiles = "$uri $uri/ =404";
+        extraConfig = ''
+          add_header Cache-Control "no-cache";
+        '';
+      };
+
+      locations."^~ /assets/" = {
+        tryFiles = "$uri =404";
+        extraConfig = ''
+          add_header Cache-Control "public, max-age=31536000, immutable";
+        '';
+      };
+    };
+
     # Guitar scales; React/Vite builds are published as atomic static releases.
     virtualHosts."guitar.infiniter.tech" = {
       enableACME = true;
@@ -252,6 +273,8 @@
     "d /var/www 0755 root root -"
     "d /var/www/timer 0755 infiniter users -"
     "d /var/www/timer/releases 0755 infiniter users -"
+    "d /var/www/auto-blog 0755 infiniter users -"
+    "d /var/www/auto-blog/releases 0755 infiniter users -"
     "d /var/www/guitar 0755 infiniter users -"
     "d /var/www/guitar/releases 0755 infiniter users -"
     "d /var/www/docsheet 0755 infiniter users -"
