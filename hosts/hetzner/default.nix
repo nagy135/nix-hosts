@@ -53,9 +53,10 @@
     records = ["html"];
   };
 
-  # Allow the nixpi user to connect directly to this host.
+  # Allow the nixpi user and the t3os laptop to connect directly to this host.
   users.users.infiniter.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMcxBodMurVsakhLxTMpSqnxrSXOI3Wmo++9MoQpNr42 infiniter@nixpi"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIiPrjLZuth4JExb3aK8+41DRb773SIRBahBh9X0lPKU viktor@t3os-1"
   ];
 
   # Keep the installed host's compatibility version when updating Nixpkgs.
