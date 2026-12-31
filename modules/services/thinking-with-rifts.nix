@@ -22,6 +22,9 @@
       HOST = "127.0.0.1";
       PORT = "8790";
       ALLOWED_ORIGINS = "https://portal.infiniter.tech";
+      # The two players talk through the coturn of wow-browser.nix when they cannot connect directly.
+      TURN_SECRET_FILE = "/run/credentials/thinking-with-rifts-api.service/turn-secret";
+      TURN_URLS = "stun:wow-api.infiniter.tech:3478,turn:wow-api.infiniter.tech:3478?transport=udp,turn:wow-api.infiniter.tech:3478?transport=tcp";
     };
     serviceConfig = {
       User = "infiniter";
@@ -46,6 +49,7 @@
       RestrictNamespaces = true;
       MemoryMax = "256M";
       UMask = "0077";
+      LoadCredential = "turn-secret:/var/lib/wow-voice/turn-secret";
     };
   };
   services.nginx.virtualHosts."portal-api.infiniter.tech" = {
