@@ -77,6 +77,7 @@ in {
         (app "alt+t" "Quick Translator")
         (app "alt+m" "Spotify")
         (app "alt+a" "T3 Code (Beta)")
+        (app "ctrl+alt+cmd+d" "Thread Deck")
         (app "alt+shift+7" "Toggl Tracker")
       ]
       ++ group "Utilities" [
