@@ -85,7 +85,7 @@ in {
         (app "alt+shift+cmd+c" "Caffeinate")
         (app "alt+shift+cmd+r" "Mac Screen Recorder")
         (app "alt+p" "Progress Notifier")
-        (ownedShortcut "com.nagy135.typealoud" "TypeAloud" "alt+shift+cmd+s" "TypeAloud: Toggle Dictation" "mic")
+        (ownedShortcut "com.nagy135.typealoud" "TypeAloud" "alt+cmd+s" "TypeAloud: Toggle Dictation" "mic")
         (app "alt+shift+cmd+u" "Usage Notifier")
         (app "alt+shift+cmd+v" "Video Editor")
         (app "alt+shift+cmd+l" "Video Size Limiter")
