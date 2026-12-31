@@ -87,8 +87,9 @@ in {
           key = "ctrl+alt+cmd+a";
           description = "Audio Notifications: Toggle History";
           symbol = "clock.arrow.circlepath";
-          script = "/opt/homebrew/bin/audio-notifications";
-          args = ["edge-tab" "history"];
+          # The launcher rejects symlinks such as /opt/homebrew/bin/audio-notifications.
+          script = "/Applications/Audio Notifications.app/Contents/MacOS/AudioNotifications";
+          args = ["--cli" "edge-tab" "history"];
         }
         (app "alt+shift+cmd+c" "Caffeinate")
         (app "alt+shift+cmd+r" "Mac Screen Recorder")
