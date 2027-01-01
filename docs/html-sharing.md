@@ -39,3 +39,20 @@ For infrastructure changes, commit and push `master`, pull it on Hetzner and run
 Start `websupport-ddns.service` to create the DNS record immediately. If the
 first certificate attempt precedes DNS propagation, retry
 `acme-order-renew-html.infiniter.tech.service` once the hostname resolves to Hetzner.
+
+## Temporary guest uploads
+
+POST a single UTF-8 document to `https://html.infiniter.tech/api/upload` with
+`Content-Type: text/html` and `Authorization: Bearer <password>`. See the
+[client example and tests](https://github.com/nagy135/dots/tree/master/services/html-upload).
+Each HTTP 201 response contains a fresh public URL. The process writes only
+guest pages under `/var/lib/html-upload`. Remove an individual page there as
+root to withdraw it. The original SSH upload directory is separate.
+
+Set the password in `/etc/nixos/secrets/html-upload` on Hetzner, owned by
+root with mode 0600. Restart `html-upload.service` after rotation.
+The deadline in `hosts/hetzner/default.nix` closes writes with HTTP 410.
+Remove `uploadUntil` and redeploy to retire the socket and endpoint while
+keeping published pages online. To deploy code changes, first push dots,
+then update the commit and `nix hash file services/html-upload/upload.py`
+hash in `modules/services/html-upload.nix` and deploy Hetzner.
