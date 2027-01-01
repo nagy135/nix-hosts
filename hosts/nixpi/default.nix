@@ -34,6 +34,7 @@ in {
     ../../modules/services/travel-planner.nix
     ../../modules/services/secret-share.nix
     ../../modules/services/quick-translator.nix
+    ../../modules/services/single-site-creator.nix
   ];
 
   # Dedicated Zero build key: Nix store protocol only, without shell access.
