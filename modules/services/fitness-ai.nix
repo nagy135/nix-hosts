@@ -3,6 +3,9 @@
   authDomain = "fitness-ai-auth.infiniter.tech";
   dashboardDomain = "fitness-ai-dashboard.infiniter.tech";
   stateDir = "/var/lib/fitness-ai";
+  # ARM64 image pinned for reproducible nixpi deployments.
+  backendImage = "ghcr.io/get-convex/convex-backend@sha256:ca2c9a62465f259ff55448ef246fa30bd9148fbce76c545131dbb44a943f5356";
+  tailscaleAddress = "100.86.114.37";
 in {
   # Generate the instance secret on the server, outside Git and the Nix store.
   systemd.services.fitness-ai-secrets = {
@@ -34,8 +37,7 @@ in {
       extraOptions = ["--stop-signal=SIGINT" "--stop-timeout=10"];
     };
     containers.fitness-ai-convex = {
-      # ARM64 image pinned for reproducible nixpi deployments.
-      image = "ghcr.io/get-convex/convex-backend@sha256:ca2c9a62465f259ff55448ef246fa30bd9148fbce76c545131dbb44a943f5356";
+      image = backendImage;
       ports = ["127.0.0.1:13210:3210" "127.0.0.1:13211:3211"];
       volumes = ["fitness-ai-convex-data:/convex/data"];
       environmentFiles = ["${stateDir}/backend.env"];
@@ -59,11 +61,31 @@ in {
         "--health-retries=5"
       ];
     };
+    # Tailnet-only test backend. Its volume holds the data and credentials.
+    containers.fitness-ai-experiment = {
+      image = backendImage;
+      ports = ["${tailscaleAddress}:43210:3210" "${tailscaleAddress}:43211:3211"];
+      volumes = ["fitness-ai-experiment-data:/convex/data"];
+      environment = {
+        CONVEX_CLOUD_ORIGIN = "http://${tailscaleAddress}:43210";
+        CONVEX_SITE_ORIGIN = "http://${tailscaleAddress}:43211";
+        DISABLE_METRICS_ENDPOINT = "true";
+      };
+      extraOptions = ["--stop-signal=SIGINT" "--stop-timeout=10"];
+    };
   };
 
   systemd.services.docker-fitness-ai-convex = {
     requires = ["fitness-ai-secrets.service"];
     after = ["fitness-ai-secrets.service"];
+  };
+
+  # Docker cannot publish the ports until Tailscale has its address, so keep retrying.
+  systemd.services.docker-fitness-ai-experiment = {
+    wants = ["tailscaled.service"];
+    after = ["tailscaled.service"];
+    startLimitIntervalSec = 0;
+    serviceConfig.RestartSec = 5;
   };
 
   services.nginx.virtualHosts = {

@@ -9,6 +9,9 @@ Fitness AI Convex backend with a pinned ARM64 Docker image.
 - Container: `fitness-ai-convex`
 - Dashboard container: `fitness-ai-dashboard` (pinned ARM64 image)
 - Persistent Docker volume: `fitness-ai-convex-data`
+- Experiment container: `fitness-ai-experiment`, a separate backend reachable only
+  over Tailscale on ports 43210 (API) and 43211 (HTTP actions), with its data and
+  credentials in the `fitness-ai-experiment-data` volume
 - Instance credentials: `/var/lib/fitness-ai/backend.env` (root-only,
   generated on first start, never in Git or the Nix store)
 
