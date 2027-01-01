@@ -16,7 +16,6 @@
     ../../modules/services/sentinel.nix
     ../../modules/services/websupport-ddns.nix
     ../../modules/services/html-sharing.nix
-    ../../modules/services/html-upload.nix
     (import ../../modules/opencode-projects.nix {
       enable = false;
       projectPaths = [
@@ -46,7 +45,6 @@
   services.infiniter.htmlSharing = {
     enable = true;
     directory = "/var/www/html-sharing";
-    uploadUntil = "2027-01-09T00:00:00+01:00";
   };
 
   services.infiniter.websupportDDNS = {
