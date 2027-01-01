@@ -1,4 +1,35 @@
-{...}: {
+{...}: let
+  compose = name: container: {
+    inherit name container;
+    runtimeLabel = "Docker Compose";
+  };
+in {
+  # Containers are started with Docker Compose in ~/services.
+  services.infiniter.fleet.apps = {
+    "autoblog.infiniter.tech".name = "Auto blog";
+    "docsheet.infiniter.tech".name = "Docsheet";
+    "fish.infiniter.tech".name = "Little Depths";
+    "guitar.infiniter.tech".name = "Guitar scales";
+    "recipes.infiniter.tech".name = "Recipes";
+    "spore.infiniter.tech".name = "Spore";
+    "timer.infiniter.tech".name = "Calendar Timer";
+    "bread.infiniter.tech" = compose "Bread comparison" "bread-comparison-app-1";
+    "conversation.infiniter.tech" = compose "Conversation" "conversation-app-1";
+    "speech.infiniter.tech" = compose "Agentic speech" "agentic_speech_demo-app-1";
+    "fit.infiniter.tech" = compose "Fitness tracker" "fitness-tracker-frontend";
+    "fit-api.infiniter.tech" = compose "Fitness API" "fitness-tracker" // {healthPath = "/health";};
+    "omw.infiniter.tech" =
+      compose "On My Way" "onmyway-app-1"
+      // {
+        healthPath = "/api/health";
+        acceptedCodes = [200];
+      };
+    # The public site has no start page and answers / with 404.
+    "relay.infiniter.tech" = compose "File relay" "file-relay-relay-1" // {healthPath = "/favicon.ico";};
+    # Reached through Tailscale Serve only.
+    "file-relay-private".hidden = true;
+  };
+
   services.nginx = {
     enable = true;
     recommendedGzipSettings = true;

@@ -22,6 +22,10 @@
         "/home/infiniter/services/vite-portfolio"
         "/home/infiniter/services/shift-distributor"
       ];
+      projectNames = {
+        vite-portfolio = "Portfolio development";
+        shift-distributor = "Shift development";
+      };
       opencodePkg = pkgs.opencode;
       createUser = false;
       user = "infiniter";

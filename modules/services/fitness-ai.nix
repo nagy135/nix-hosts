@@ -120,5 +120,31 @@ in {
     };
   };
 
+  services.infiniter.fleet.setupUnits = ["fitness-ai-secrets"];
+  services.infiniter.fleet.apps = {
+    ${apiDomain} = {
+      name = "Fitness AI";
+      container = "fitness-ai-convex";
+      runtimeLabel = "Convex";
+    };
+    ${authDomain} = {
+      name = "Fitness AI actions";
+      healthPath = "/api/auth/ok";
+      acceptedCodes = [200];
+      container = "fitness-ai-convex";
+      runtimeLabel = "Convex";
+    };
+    ${dashboardDomain} = {
+      name = "Fitness AI dashboard";
+      container = "fitness-ai-dashboard";
+    };
+    # Opted in, although only the tailnet can reach it.
+    "container/fitness-ai-experiment" = {
+      name = "Fitness AI experiment";
+      access = "tailscale";
+      accessUrl = "http://nixpi.tail6650cb.ts.net:43210/";
+    };
+  };
+
   services.infiniter.websupportDDNS.records = ["fitness-ai" "fitness-ai-auth" "fitness-ai-dashboard"];
 }

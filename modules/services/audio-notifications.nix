@@ -19,6 +19,23 @@
     };
   };
 
+  # Opted in: both are only reachable over Tailscale or on the host.
+  services.infiniter.fleet.apps = {
+    "service/audio-notifications" = {
+      name = "Audio notifications";
+      access = "tailscale";
+      accessUrl = "https://hetzner.tail6650cb.ts.net:8444/";
+      localUrl = "http://127.0.0.1:18787/health";
+      acceptedCodes = [200];
+      container = "audio-notifications-server-1";
+      coveredUnits = ["audio-notifications" "audio-notifications-https"];
+    };
+    "service/audio-notifications-kokoro" = {
+      name = "Kokoro speech engine";
+      container = "audio-notifications-kokoro-1";
+    };
+  };
+
   # Foreground Serve removes just this listener when the unit stops.
   systemd.services.audio-notifications-https = {
     description = "Private HTTPS and WebSocket endpoint for Audio Notifications";

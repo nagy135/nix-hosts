@@ -110,6 +110,10 @@ Verify SSH and the affected services from a second connection before closing the
 
 Only `parts/` is automatically imported. Keep lower-level NixOS, nix-darwin, Home Manager, NVF and package expressions outside it. The two nixpkgs branches, Home Manager versions and NVF versions can move independently. Keep the Zero minimal. Never copy old secrets, Wi-Fi credentials, build artifacts or unreviewed Git histories into this repo. The disabled Hermes dashboard needs a fresh runtime credential before it can be enabled.
 
+## Fleet dashboard list
+
+[uptime.infiniter.tech](https://uptime.infiniter.tech) shows what `services.infiniter.fleet.apps` contains, and nothing else defines that list. nginx sites, retained disabled sites, containers and common system services are added [automatically](modules/services/fleet-monitoring.nix). Set the name, health path, and unit or container beside the service. The page is public, so tailnet-only services stay off it unless they are added explicitly; use `hidden = true` for the rest. `scripts/check-hosts.sh` fails for a long-running unit that is neither listed nor hidden. Switching a host updates the dashboard. Keep the `id` of an entry when its hostname changes, because its history and screenshot use it.
+
 ## Fleet service map
 
 When Viktor asks to update the fleet service map, refresh [docs/fleet-services.html](docs/fleet-services.html). It is the source for the public page at [html.infiniter.tech/fleet-services](https://html.infiniter.tech/fleet-services).

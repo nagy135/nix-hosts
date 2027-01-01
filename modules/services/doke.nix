@@ -75,6 +75,14 @@ in {
   };
 
   services.infiniter.websupportDDNS.records = ["doke" "doke-api"];
+  services.infiniter.fleet.apps = {
+    ${frontend}.name = "Doke";
+    ${api} = {
+      name = "Doke API";
+      healthPath = "/healthz";
+      unit = "doke-api";
+    };
+  };
   systemd.tmpfiles.rules = [
     "d /var/www/doke 0755 root root -"
     "d /var/www/doke/releases 0755 root root -"

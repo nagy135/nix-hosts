@@ -1,5 +1,7 @@
 {
   projectPaths,
+  # Names on the fleet dashboard, by project directory.
+  projectNames ? {},
   enable ? true,
   domain ? "infiniter.tech",
   authDomain ? "auth.${domain}",
@@ -127,6 +129,11 @@
       '';
     };
 
+    services.infiniter.fleet.apps.${host} = {
+      name = projectNames.${name} or host;
+      unit = serviceName;
+      runtimeLabel = "OpenCode";
+    };
     services.nginx.virtualHosts = lib.optionalAttrs enable {${host} = virtualHost;};
     services.infiniter.fleet.disabledVirtualHosts = lib.optionalAttrs (!enable) {${host} = virtualHost;};
   };
@@ -180,6 +187,12 @@ in
           '';
         };
 
+        services.infiniter.fleet.apps.${authDomain} = {
+          name = "Fleet sign-in";
+          healthPath = "/oauth2/sign_in";
+          unit = "oauth2-proxy";
+          runtimeLabel = "OAuth2 Proxy";
+        };
         services.nginx.virtualHosts = lib.optionalAttrs enable {${authDomain} = authVirtualHost;};
         services.infiniter.fleet.disabledVirtualHosts = lib.optionalAttrs (!enable) {${authDomain} = authVirtualHost;};
 

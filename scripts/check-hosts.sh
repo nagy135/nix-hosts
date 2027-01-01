@@ -26,4 +26,15 @@ if [[ "$wow_proxy_trusted" != true ]]; then
   exit 1
 fi
 
-echo 'All five systems, both Mac homes, the Zero image and the WoW proxy passed evaluation.'
+printf 'Checking the fleet dashboard list...\n'
+for host in hetzner nixpi nixzero; do
+  unlisted=$(nix eval --json --no-write-lock-file \
+    ".#nixosConfigurations.$host.config.services.infiniter.fleet.unlistedUnits")
+  if [[ "$unlisted" != '[]' ]]; then
+    echo "$host runs units that the fleet dashboard does not know: $unlisted" >&2
+    echo 'Add them to services.infiniter.fleet.apps beside the service, set hidden = true there, or use fleet.setupUnits.' >&2
+    exit 1
+  fi
+done
+
+echo 'All five systems, both Mac homes, the Zero image, the WoW proxy and the fleet list passed evaluation.'

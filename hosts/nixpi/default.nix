@@ -108,6 +108,17 @@ in {
     };
   };
 
+  # The dashboard moved here from status.infiniter.tech, which is Sentinel now.
+  services.infiniter.fleet.apps."status.infiniter.tech".id = "nixpi/sentinel";
+  services.infiniter.fleet.apps."service/t3code" = {
+    name = "T3 Code";
+    access = "tailscale";
+    accessUrl = "https://nixpi.tail6650cb.ts.net:8443/";
+    localUrl = "http://127.0.0.1:3773/";
+    unit = "t3code";
+  };
+  services.infiniter.fleet.setupUnits = ["retire-audio-notifications"];
+
   boot.initrd.systemd.tpm2.enable = false;
 
   services.infiniter.systemStatus.enable = false;

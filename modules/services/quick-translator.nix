@@ -24,6 +24,14 @@
     };
   };
 
+  # Tailnet-only backend of the Android app. Not opted in to the public dashboard.
+  services.infiniter.fleet.apps."service/quick-translator" = {
+    name = "Quick Translator";
+    unit = "quick-translator";
+    coveredUnits = ["quick-translator-https"];
+    hidden = true;
+  };
+
   systemd.services.quick-translator-https = {
     description = "Quick Translator private HTTPS and WebSocket endpoint";
     wantedBy = ["multi-user.target"];

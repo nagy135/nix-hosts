@@ -73,4 +73,8 @@ in {
   };
 
   services.infiniter.websupportDDNS.records = ["expenses"];
+  services.infiniter.fleet.apps.${domain} = {
+    name = "Expenses";
+    unit = "expenses";
+  };
 }

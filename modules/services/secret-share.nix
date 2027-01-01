@@ -112,4 +112,12 @@ in {
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [tailnetApiPort];
 
   services.infiniter.websupportDDNS.records = ["secret"];
+  services.infiniter.fleet.apps = {
+    ${domain} = {
+      name = "Secret Share";
+      healthPath = "/healthz";
+      unit = "secret-share";
+    };
+    "secret-share-tailnet-api".hidden = true;
+  };
 }

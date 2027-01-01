@@ -22,6 +22,18 @@ in {
     };
   };
 
+  services.infiniter.fleet.apps = {
+    "drive.infiniter.tech" = {
+      name = "Nextcloud";
+      unit = "phpfpm-nextcloud";
+      runtimeLabel = "PHP-FPM";
+    };
+    "service/redis-nextcloud" = {
+      name = "Nextcloud Redis";
+      unit = "redis-nextcloud";
+    };
+  };
+
   # Generate the one-time initial admin password on the host, never in the Nix store.
   systemd.services.nextcloud-admin-password = {
     description = "Generate the initial Nextcloud administrator password";

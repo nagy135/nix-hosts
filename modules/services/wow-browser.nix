@@ -132,6 +132,18 @@
   };
 
   services.infiniter.websupportDDNS.records = ["wow" "wow-api"];
+  services.infiniter.fleet.apps = {
+    "wow.infiniter.tech".name = "Arena of Legends";
+    "wow-api.infiniter.tech" = {
+      name = "Arena of Legends API";
+      healthPath = "/health";
+      unit = "wow-api";
+    };
+    "service/coturn" = {
+      name = "Voice relay";
+      unit = "coturn";
+    };
+  };
   systemd.tmpfiles.rules = [
     "d /var/www/wow 0755 infiniter users -"
     "d /var/www/wow/releases 0755 infiniter users -"

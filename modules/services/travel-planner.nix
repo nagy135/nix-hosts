@@ -80,6 +80,11 @@
     };
   };
   services.infiniter.websupportDDNS.records = ["travel"];
+  services.infiniter.fleet.apps."travel.infiniter.tech" = {
+    name = "Travel plans";
+    healthPath = "/healthz";
+    unit = "travel-planner";
+  };
   systemd.tmpfiles.rules = [
     "d /var/www/travel 0755 infiniter users -"
     "d /var/www/travel/releases 0755 infiniter users -"

@@ -106,6 +106,14 @@
   };
 
   services.infiniter.websupportDDNS.records = ["portal" "portal-api"];
+  services.infiniter.fleet.apps = {
+    "portal.infiniter.tech".name = "Thinking with Rifts";
+    "portal-api.infiniter.tech" = {
+      name = "Thinking with Rifts relay";
+      healthPath = "/health";
+      unit = "thinking-with-rifts-api";
+    };
+  };
   systemd.tmpfiles.rules = [
     "d /var/www/portal 0755 infiniter users -"
     "d /var/www/portal/releases 0755 infiniter users -"

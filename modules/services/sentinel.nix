@@ -55,6 +55,13 @@ in {
       forceSSL = true;
       locations."/".proxyPass = "http://127.0.0.1:13333";
     };
+    services.infiniter.fleet.apps.${cfg.domain} = {
+      name = "Sentinel";
+      healthPath = "/healthz";
+      acceptedCodes = [200];
+      unit = "sentinel";
+      runtimeLabel = "Bun / systemd";
+    };
     services.infiniter.websupportDDNS.records = [(lib.removeSuffix ".${config.services.infiniter.websupportDDNS.zone}" cfg.domain)];
   };
 }

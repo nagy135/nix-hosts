@@ -348,6 +348,14 @@ in {
   options.services.infiniter.systemStatus.enable = lib.mkEnableOption "system status dashboard";
 
   config = lib.mkMerge [
+    {
+      services.infiniter.fleet.apps.${domain} = {
+        name = "Pi system metrics";
+        unit = "grafana";
+        runtimeLabel = "Grafana";
+        protected = true;
+      };
+    }
     (lib.mkIf cfg.enable enabledConfig)
     (lib.mkIf (!cfg.enable) {
       services.infiniter.fleet.disabledVirtualHosts.${domain} = virtualHost;

@@ -26,6 +26,12 @@ in {
       "d ${cfg.directory} 0755 infiniter users -"
     ];
 
+    # There is no start page, so a 404 from nginx is the healthy answer.
+    services.infiniter.fleet.apps.${cfg.domain} = {
+      name = "Shared HTML pages";
+      acceptedCodes = [404];
+    };
+
     services.nginx.virtualHosts.${cfg.domain} = {
       enableACME = true;
       forceSSL = true;

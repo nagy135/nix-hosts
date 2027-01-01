@@ -33,6 +33,10 @@
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header X-Forwarded-For $remote_addr;
   '';
+  compose = name: container: {
+    inherit name container;
+    runtimeLabel = "Docker Compose";
+  };
   # Keep the full definitions so these projects can be re-enabled later.
   disabledHosts = [
     "drive.infiniter.tech"
@@ -231,6 +235,43 @@ in {
   services.nginx.enable = true;
   services.nginx.virtualHosts = lib.filterAttrs (name: _: !(builtins.elem name disabledHosts)) virtualHosts;
   services.infiniter.fleet.disabledVirtualHosts = lib.filterAttrs (name: _: builtins.elem name disabledHosts) virtualHosts;
+
+  services.infiniter.fleet.setupUnits = ["fleet-retired-containers"];
+  # Containers are started with Docker Compose in ~/services.
+  services.infiniter.fleet.apps = {
+    "addyart.eu" = compose "Addy Art" "addy-art";
+    "version2.addyart.eu" = compose "Addy Art CMS" "addy-art-payload-app-1";
+    "mongo.addyart.eu" = compose "Mongo Express" "addy-art-payload-mongo-express-1" // {protected = true;};
+    "shift.infiniter.tech" = compose "Shift distributor" "shift-distributor";
+    "chat.infiniter.tech" = compose "Portfolio chat" "portfolio-chat" // {healthPath = "/socket.io/?EIO=4&transport=polling";};
+    "car-socket.infiniter.tech" = compose "Browser car socket" "browser-car-server-1" // {healthPath = "/health";};
+    # An older name for the Browser car server, not the fleet dashboard.
+    "uptime.infiniter.tech" = compose "Existing uptime route" "browser-car-server-1" // {healthPath = "/health";};
+    "db-gol.infiniter.tech" = compose "Game of Life backend" "docker-backend-1" // {runtimeLabel = "Convex";};
+    "convex-edit.infiniter.tech" = compose "Image editor backend" "ai_image_edit-backend-1" // {runtimeLabel = "Convex";};
+    "convex-site-edit.infiniter.tech" =
+      compose "Image editor actions" "ai_image_edit-backend-1"
+      // {
+        runtimeLabel = "Convex";
+        # There are no HTTP actions, so / returns 404.
+        healthPath = "/version";
+        acceptedCodes = [200];
+      };
+    "dashboard-edit.infiniter.tech" = compose "Image editor dashboard" "ai_image_edit-dashboard-1";
+    "car.infiniter.tech".name = "Browser car";
+    "edit.infiniter.tech".name = "Image editor";
+    "gol.infiniter.tech".name = "Game of Life";
+    "portfolio.infiniter.tech".name = "Portfolio";
+    "share.infiniter.tech".name = "Shared files";
+    "drive.infiniter.tech".name = "Drive";
+    "fit-api.infiniter.tech".name = "Fitness API";
+    "fit.infiniter.tech".name = "Fitness tracker";
+    "n8n.infiniter.tech".name = "n8n";
+    "netflix.infiniter.tech".name = "Media server";
+    "ntfy.infiniter.tech".name = "Notifications";
+    "paste.infiniter.tech".name = "Paste";
+    "photo.infiniter.tech".name = "Photos";
+  };
 
   # Mongo Express is an existing Compose container. Keep its definition and data,
   # but stop it and prevent Docker from restarting it on subsequent boots.

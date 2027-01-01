@@ -35,4 +35,10 @@
     };
   };
   services.infiniter.websupportDDNS.records = ["office"];
+  services.infiniter.fleet.apps."office.infiniter.tech" = {
+    name = "Agent Office";
+    unit = "agent-office";
+    runtimeLabel = "Node.js / systemd";
+    protected = true;
+  };
 }

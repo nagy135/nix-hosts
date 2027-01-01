@@ -1,4 +1,28 @@
-{pkgs, ...}: {
+{pkgs, ...}: let
+  # Only the hosts are configured here. Each reports its own apps, see fleet-monitoring.nix.
+  devices = pkgs.writeText "fleet-devices.json" (builtins.toJSON {
+    devices = [
+      {
+        id = "hetzner";
+        name = "Hetzner";
+        subtitle = "Cloud server · Germany";
+        ssh = "root@91.99.204.136";
+      }
+      {
+        id = "nixpi";
+        name = "nixpi";
+        subtitle = "Raspberry Pi 5 · Home";
+        ssh = "root@nixpi.tail6650cb.ts.net";
+      }
+      {
+        id = "nixzero";
+        name = "nixzero";
+        subtitle = "Raspberry Pi Zero 2 W · Home";
+        ssh = "root@nixzero.tail6650cb.ts.net";
+      }
+    ];
+  });
+in {
   # Build the image on nixpi from the committed uptime_dashboard checkout first.
   virtualisation.oci-containers.containers.uptime-dashboard = {
     image = "uptime-dashboard:local";
@@ -7,7 +31,7 @@
     volumes = [
       "/var/lib/uptime-dashboard/data:/app/data"
       "/var/lib/uptime-dashboard/ssh:/app/ssh:ro"
-      "/var/lib/uptime-dashboard/fleet.json:/app/config/fleet.json:ro"
+      "${devices}:/app/config/devices.json:ro"
     ];
     environment = {
       SSH_IDENTITY_FILE = "/app/ssh/id_ed25519";
@@ -21,6 +45,14 @@
     locations."/".proxyPass = "http://127.0.0.1:13332";
   };
   services.infiniter.websupportDDNS.records = ["uptime"];
+  services.infiniter.fleet.apps."uptime.infiniter.tech" = {
+    # The dashboard started at status.infiniter.tech. Its history still uses that ID.
+    id = "nixpi/status.infiniter.tech";
+    name = "Fleet status";
+    healthPath = "/api/health";
+    unit = "docker-uptime-dashboard";
+    runtimeLabel = "NixOS container";
+  };
   systemd.services.uptime-dashboard-backup = {
     description = "Back up the fleet status SQLite database";
     serviceConfig = {

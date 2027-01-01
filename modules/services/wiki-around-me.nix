@@ -42,6 +42,10 @@
   };
 
   services.infiniter.websupportDDNS.records = ["wiki"];
+  services.infiniter.fleet.apps."wiki.infiniter.tech" = {
+    name = "Wiki Around Me";
+    unit = "wiki-around-me";
+  };
 
   systemd.tmpfiles.rules = [
     "d /var/www 0755 root root -"
