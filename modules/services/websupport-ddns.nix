@@ -116,8 +116,8 @@ in {
 
     interval = lib.mkOption {
       type = lib.types.str;
-      default = "5min";
-      description = "How often to check and update Websupport DNS records.";
+      default = "*:0/5";
+      description = "When to check and update Websupport DNS records, as a systemd calendar expression.";
     };
 
     credentialsFile = lib.mkOption {
@@ -164,8 +164,9 @@ in {
       description = "Run Websupport dynamic DNS updater";
       wantedBy = ["timers.target"];
       timerConfig = {
-        OnBootSec = "1min";
-        OnUnitActiveSec = cfg.interval;
+        # Persistent with OnBootSec never fires when boot takes longer than the
+        # delay, which also stops OnUnitActiveSec from ever starting.
+        OnCalendar = cfg.interval;
         Persistent = true;
       };
     };
