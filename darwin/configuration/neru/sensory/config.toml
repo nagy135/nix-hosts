@@ -39,7 +39,7 @@ text = "#d8a657"
 # "Primary+Shift+F" = "hints"
 "Primary+Shift+F" = ["monitor_select", "action wait_for_mode_exit --bail", "grid"]
 "Primary+Shift+G" = "__disabled__"
-"Primary+Shift+C" = "recursive_grid"
+"Primary+Shift+C" = "__disabled__"
 "Primary+Shift+S" = "scroll"
 "Primary+Shift+V" = "vim"
 
